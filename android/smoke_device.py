@@ -30,6 +30,10 @@ def wait_for(*labels, timeout=45):
             root = screen()
         except (ElementTree.ParseError, subprocess.CalledProcessError):
             continue
+        for node in root.iter("node"):
+            message = node.get("text", "")
+            if message.startswith(("FitZone could not", "Internal Server Error")):
+                raise AssertionError(message)
         for label in labels:
             for node in root.iter("node"):
                 if label in (node.get("text"), node.get("content-desc"), node.get("resource-id")):
@@ -87,7 +91,8 @@ def main(apk):
             wait_for("Total members", "Admin dashboard")
         print("Reopened the persisted administrator after force-stop.", flush=True)
     except Exception:
-        print(adb("logcat", "-d", "-t", "500", check=False).decode(errors="replace"))
+        print(adb("logcat", "-d", "-s", "FitZone:V", "python.stderr:V", "python.stdout:V",
+                  "AndroidRuntime:E", "chromium:E", check=False).decode(errors="replace"))
         print(adb("exec-out", "cat", "/sdcard/fitzone-ui.xml", check=False).decode(errors="replace"))
         subprocess.run(["adb", "exec-out", "screencap", "-p"], stdout=Path("fitzone-emulator.png").open("wb"))
         raise
