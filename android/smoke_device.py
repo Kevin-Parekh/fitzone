@@ -71,7 +71,6 @@ def main(apk):
         for value in ("9988776655", "FitZonePass123", "FitZonePass123"):
             shell("input", "keyevent", "KEYCODE_TAB")
             enter(value)
-        shell("input", "keyevent", "KEYCODE_BACK")
         _, create = wait_for("Create admin account", timeout=20)
         tap(create)
         wait_for("Total members", "Admin dashboard", timeout=90)
@@ -85,7 +84,6 @@ def main(apk):
             enter("9988776655")
             shell("input", "keyevent", "KEYCODE_TAB")
             enter("FitZonePass123")
-            shell("input", "keyevent", "KEYCODE_BACK")
             _, login = wait_for("Log in")
             tap(login)
             wait_for("Total members", "Admin dashboard")
