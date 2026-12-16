@@ -51,13 +51,32 @@ def enter(value):
     shell("input", "text", value.replace(" ", "%s"))
 
 
+def edit_fields():
+    return [node for node in screen().iter("node") if node.get("class") == "android.widget.EditText"]
+
+
+def hide_keyboard():
+    state = shell("dumpsys", "input_method").decode()
+    if re.search(r"\bmInputShown\s*=\s*true\b", state):
+        shell("input", "keyevent", "KEYCODE_BACK")
+        time.sleep(0.4)
+
+
 def fill_fields(values, skip=0):
     for index, value in enumerate(values, skip):
-        fields = [node for node in screen().iter("node") if node.get("class") == "android.widget.EditText"]
+        hide_keyboard()
+        fields = edit_fields()
         if len(fields) <= index:
             raise AssertionError(f"Expected input field {index + 1}, saw {len(fields)}")
         tap(fields[index])
+        for _ in range(5):
+            if edit_fields()[index].get("focused") == "true":
+                break
+            shell("input", "keyevent", "KEYCODE_TAB")
+        else:
+            raise AssertionError(f"Could not focus input field {index + 1}")
         enter(value)
+    hide_keyboard()
 
 
 def launch():
@@ -68,7 +87,7 @@ def main(apk):
     adb("install", "-r", str(apk))
     shell("wm", "size", "1080x2400")
     shell("wm", "density", "300")
-    shell("settings", "put", "secure", "show_ime_with_hard_keyboard", "1")
+    shell("settings", "put", "secure", "show_ime_with_hard_keyboard", "0")
     shell("cmd", "connectivity", "airplane-mode", "enable")
     shell("svc", "wifi", "disable")
     shell("svc", "data", "disable")
