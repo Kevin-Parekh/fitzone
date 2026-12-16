@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import csrf, err %}
+{% block title %}Assign membership{% endblock %}
+{% block content %}
+<div class="container fz-page">
+    <div class="fz-page-head"><h1 class="fz-title">Assign / renew membership</h1>
+        <a class="btn fz-btn-dark" href="{{ url_for('members.detail', user_id=user.id) }}"><i class="bi bi-arrow-left"></i> {{ user.name }}</a></div>
+    {% if latest and latest.end_date >= today %}
+    <div class="alert alert-info fz-alert">Current plan runs until <strong>{{ latest.end_date|dmy }}</strong>. The renewal starts the next day.</div>
+    {% elif latest %}
+    <div class="alert alert-warning fz-alert">Last plan ended on <strong>{{ latest.end_date|dmy }}</strong>. The new plan starts today.</div>
+    {% endif %}
+    <div class="fz-card">
+        <form method="post" novalidate>
+            {{ csrf() }}
+            <div class="row g-3">
+                <div class="col-md-6"><label class="form-label" for="plan_id">Plan</label>
+                    <select class="form-select" id="plan_id" name="plan_id" required>
+                        <option value="">Choose a plan</option>
+                        {% for p in plans %}<option value="{{ p.id }}" data-price="{{ p.price }}" data-months="{{ p.duration_months }}"
+                            {% if v.get('plan_id')|string == p.id|string %}selected{% endif %}>{{ p.name }} - {{ p.duration_months }} month(s) - {{ p.price|inr }}</option>{% endfor %}
+                    </select>{{ err(errors,'plan_id') }}</div>
+                <div class="col-md-3"><label class="form-label" for="start_date">Start date</label>
+                    <input class="form-control" id="start_date" name="start_date" type="date" value="{{ v.get('start_date','') }}" required>{{ err(errors,'start_date') }}</div>
+                <div class="col-md-3"><label class="form-label">End date (automatic)</label>
+                    <input class="form-control" id="end_preview" disabled></div>
+                <div class="col-md-4"><label class="form-label" for="amount">Membership amount (Rs.)</label>
+                    <input class="form-control" id="amount" name="amount" value="{{ v.get('amount','') }}" inputmode="decimal">{{ err(errors,'amount') }}</div>
+                <div class="col-md-4"><label class="form-label" for="paid_now">Paid now (Rs., 0 for none)</label>
+                    <input class="form-control" id="paid_now" name="paid_now" value="{{ v.get('paid_now','0') }}" inputmode="decimal">{{ err(errors,'paid_now') }}</div>
+                <div class="col-md-4"><label class="form-label" for="method">Method</label>
+                    <select class="form-select" id="method" name="method">
+                        <option value="cash" {% if v.get('method') == 'cash' %}selected{% endif %}>Cash</option>
+                        <option value="upi" {% if v.get('method') == 'upi' %}selected{% endif %}>UPI</option></select>{{ err(errors,'method') }}</div>
+                <div class="col-12"><label class="form-label" for="reference">Payment reference (UPI transaction id, optional)</label>
+                    <input class="form-control" id="reference" name="reference" value="{{ v.get('reference','') }}"></div>
+            </div>
+            <button class="btn fz-btn mt-4" type="submit"><i class="bi bi-check-lg"></i> Save membership</button>
+        </form>
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+(function () {
+    var plan = document.getElementById('plan_id'), start = document.getElementById('start_date'),
+        amount = document.getElementById('amount'), end = document.getElementById('end_preview');
+    function addMonths(d, n) {
+        var y = d.getFullYear(), m = d.getMonth() + n, day = d.getDate();
+        var last = new Date(y, m + 1, 0).getDate();
+        return new Date(y, m, Math.min(day, last));
+    }
+    function update(fillAmount) {
+        var opt = plan.options[plan.selectedIndex];
+        if (!opt || !opt.value) { end.value = ''; return; }
+        if (fillAmount) amount.value = opt.dataset.price;
+        if (start.value) {
+            var p = start.value.split('-'), s = new Date(+p[0], +p[1] - 1, +p[2]);
+            var e = addMonths(s, +opt.dataset.months); e.setDate(e.getDate() - 1);
+            end.value = e.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+        }
+    }
+    plan.addEventListener('change', function () { update(true); });
+    start.addEventListener('change', function () { update(false); });
+    update(!amount.value);
+})();
+</script>
+{% endblock %}

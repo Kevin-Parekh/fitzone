@@ -1,0 +1,11 @@
+{% extends "fitness/layout.html" %}
+{% from "fitness/_food_photo.html" import food_photo %}
+{% block title %}{{ document.title }}{% endblock %}
+{% block fitness_content %}<div class="fz-page-head no-print"><h1 class="fz-title">{{ document.title }}</h1><div class="d-flex gap-2 flex-wrap"><button class="btn fz-btn" onclick="window.print()">Print A4</button><a class="btn fz-btn-dark" href="{{ download }}">Download PDF</a></div></div>
+<article class="fitness-print"><header><div class="fz-brand-dark"><img src="{{ url_for('static',filename='media/favicon.svg') }}" alt="FitZone logo" width="30" height="30"> {{ gym.gym_name }}</div><p>{{ gym.address }}{% if gym.phone %} · {{ gym.phone }}{% endif %}</p><h1>{{ document.title }}</h1></header>
+{% for section in document.sections %}<section class="fitness-print-section"><h2>{{ section.title }}</h2>{% for note in section.notes|default([]) %}<p>{{ note }}</p>{% endfor %}{% if section.rows %}<table class="fitness-print-table"><tbody>{% for label,value in section.rows %}<tr><th>{{ label }}</th><td>{{ value }}</td></tr>{% endfor %}</tbody></table>{% endif %}{% if section.headers %}<table class="fitness-print-table"><thead><tr>{% for heading in section.headers %}<th>{{ heading }}</th>{% endfor %}</tr></thead><tbody>{% for row in section.table %}<tr>{% for cell in row %}<td>{{ cell }}</td>{% endfor %}</tr>{% endfor %}</tbody></table>{% endif %}{% if section.food_photos %}
+    <div class="fz-print-foods">
+    {% for food in section.food_photos %}<figure>{{ food_photo(food.name, food.photo_id) }}<figcaption>{{ food.name }}</figcaption></figure>{% endfor %}
+    </div>
+{% endif %}{% if section.images %}<div class="fitness-comparison-photos">{% for image in section.images %}<figure><img src="{{ url_for('fitness.assessment_photo',assessment_id=image.id) }}" alt="{{ image.label }}"><figcaption>{{ image.label }}</figcaption></figure>{% endfor %}</div>{% endif %}</section>{% endfor %}
+<footer class="fitness-signatures"><span>Member signature: ____________________</span><span>Trainer signature: ____________________</span></footer><p class="small text-muted">Based on recorded assessments and schedules. Results vary; no particular fitness result is guaranteed.</p></article>{% endblock %}

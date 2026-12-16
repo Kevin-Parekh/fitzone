@@ -1,0 +1,84 @@
+plugins {
+    id("com.android.application") version "8.9.3"
+    id("com.chaquo.python") version "17.2.0"
+}
+
+def sourceProject = rootProject.projectDir.parentFile
+def bundledPython = layout.buildDirectory.dir("generated/fitzone/python")
+def buildPythonCommand = providers.environmentVariable("FITZONE_BUILD_PYTHON").orElse("python3.11")
+def signingFile = providers.environmentVariable("FITZONE_KEYSTORE")
+
+android {
+    namespace = "com.fitzone.gym"
+    compileSdk = 35
+
+    defaultConfig {
+        applicationId = "com.fitzone.gym"
+        minSdk = 24
+        targetSdk = 35
+        versionCode = 1
+        versionName = "1.0.0"
+        ndk {
+            abiFilters += ["arm64-v8a", "x86_64"]
+        }
+    }
+
+    signingConfigs {
+        if (signingFile.isPresent()) {
+            release {
+                storeFile = file(signingFile.get())
+                storePassword = providers.environmentVariable("FITZONE_KEYSTORE_PASSWORD").get()
+                keyAlias = "fitzone"
+                keyPassword = storePassword
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            if (signingFile.isPresent()) {
+                signingConfig = signingConfigs.release
+            }
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+}
+
+chaquopy {
+    defaultConfig {
+        version = "3.11"
+        buildPython(buildPythonCommand.get())
+        pip {
+            install("-r", rootProject.file("requirements.txt").absolutePath)
+        }
+    }
+    sourceSets {
+        getByName("main").srcDir(bundledPython)
+    }
+}
+
+def bundleBackend = tasks.register("bundleBackend", Sync) {
+    from(sourceProject) {
+        include("auth_captcha.py", "config.py", "db_migrations.py", "decorators.py", "diet_images.py",
+                "fitness_pdf.py", "fitness_service.py", "fitness_starters.py", "fitzone_app.py",
+                "google_signin.py", "instance_secret.py", "mobile_routes.py", "models.py", "utils.py",
+                "routes/*.py", "templates/**", "static/css/**", "static/js/**", "static/media/**")
+    }
+    from(rootProject.file("build/web-vendor")) {
+        into("static/vendor")
+    }
+    into(bundledPython)
+    doFirst {
+        if (!rootProject.file("build/web-vendor/bootstrap.min.css").isFile()) {
+            throw new GradleException("Run npm ci and npm run prepare in the android directory first.")
+        }
+    }
+}
+
+tasks.matching { it.name.startsWith("merge") && it.name.endsWith("PythonSources") }.configureEach {
+    dependsOn(bundleBackend)
+}

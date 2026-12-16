@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Demo payment {{ order.status }}{% endblock %}
+{% block content %}
+<div class="container fz-page">
+    <div class="fz-demo-result fz-receipt">
+        <span class="fz-demo-tag">DEMO ONLY · NO MONEY CHARGED</span>
+        <div class="fz-payment-result-icon {{ order.status }}"><i class="bi {{ 'bi-check2-circle' if order.status == 'success' else 'bi-x-circle' if order.status == 'failed' else 'bi-slash-circle' }}" aria-hidden="true"></i></div>
+        <span class="fz-eyebrow">FITZONE PAY / PAYMENT PREVIEW</span>
+        <h1 class="fz-title mt-2">{{ 'Demo payment successful!' if order.status == 'success' else 'Demo payment failed' if order.status == 'failed' else 'Demo payment cancelled' }}</h1>
+        <p class="text-muted mt-3">{{ 'Your payment preview is complete. This confirmation is for demonstration only.' if order.status == 'success' else 'This is a simulated failure. Try again or choose another payment method.' if order.status == 'failed' else 'You cancelled the preview. You can return and try it whenever you like.' }}</p>
+        <div class="fz-result-amount"><span>Simulated amount</span><strong>{{ amount|inr }}</strong></div>
+        <dl class="fz-checkout-breakdown"><div><dt>Demo reference</dt><dd>{{ reference }}</dd></div><div><dt>Plan</dt><dd>{{ order.plan_name }}</dd></div><div><dt>Member</dt><dd>{{ order.member_name }}</dd></div><div><dt>Payment method</dt><dd>{{ method }}</dd></div><div><dt>Demo time</dt><dd>{{ completed_at.strftime('%d %b %Y, %H:%M') }} IST</dd></div><div><dt>Actually charged</dt><dd class="text-success">{{ 0|inr }}</dd></div></dl>
+        <div class="fz-demo-notice"><i class="bi bi-info-circle" aria-hidden="true"></i><div><strong>This is not a payment receipt.</strong><span>No funds were transferred. Membership dues, real receipts and gym revenue are unchanged.</span></div></div>
+        <div class="fz-result-actions no-print"><a class="btn fz-btn" href="{{ back_url }}">Back to payments</a><a class="btn fz-btn-dark" href="{{ retry_url }}">{{ 'Try another demo' if order.status == 'success' else 'Try again' }}</a>{% if order.status == 'success' %}<button class="btn fz-btn-dark" type="button" onclick="window.print()"><i class="bi bi-printer" aria-hidden="true"></i> Print demo confirmation</button>{% endif %}</div>
+    </div>
+</div>
+{% endblock %}

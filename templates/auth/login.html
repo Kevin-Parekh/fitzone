@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import csrf %}
+{% block title %}Login{% endblock %}
+{% block content %}
+<div class="container fz-auth">
+    <div class="fz-auth-layout">
+        <aside class="fz-auth-visual"><img src="{{ url_for('static', filename='media/athlete-training.jpg') }}" alt="Athlete training with weights at the gym"><div><span class="fz-eyebrow">BACK TO YOUR ZONE</span><h2>THE WORK.<br> THE <span>REWARD.</span></h2><p>Your next personal best starts with showing up. Let's keep the momentum going.</p></div></aside>
+        <div class="fz-auth-form">
+        <span class="fz-eyebrow">YOUR MEMBER SPACE</span>
+        <h1 class="fz-h2 mb-2">Welcome back.</h1>
+        <p class="text-muted">Your goals are waiting. Log in to get going.</p>
+        {% if not config.DEVICE_MODE %}{% include "auth/_google_button.html" %}{% endif %}
+        <form method="post" novalidate>
+            {{ csrf() }}
+            <label class="form-label" for="mobile">Mobile number</label>
+            <input class="form-control mb-3" id="mobile" name="mobile" value="{{ mobile }}" type="tel" autocomplete="username" inputmode="tel" maxlength="16" placeholder="Your mobile number" required>
+            <label class="form-label" for="password">Password</label>
+            <input class="form-control mb-4" id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+            {% if not config.DEVICE_MODE %}{% include "auth/_captcha.html" %}{% endif %}
+            <button class="btn fz-btn w-100 mt-3" type="submit">Log in</button>
+        </form>
+        <p class="mt-4 mb-0 text-center">New here? <a href="{{ url_for('auth.register') }}">Join the gym</a></p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

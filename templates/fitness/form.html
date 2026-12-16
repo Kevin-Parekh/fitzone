@@ -1,0 +1,6 @@
+{% extends "fitness/layout.html" %}{% from "partials/macros.html" import csrf %}
+{% block title %}{{ title }}{% endblock %}
+{% block fitness_content %}<div class="fz-page-head"><h1 class="fz-title">{{ title }}</h1><a class="btn fz-btn-dark" href="{{ back }}">Back</a></div>
+{% if extra %}<p class="text-muted">{{ extra }}</p>{% endif %}{% include "fitness/_errors.html" %}
+<div class="fz-card"><form method="post" enctype="multipart/form-data">{{ csrf() }}<div class="row g-3">{% include "fitness/_fields.html" %}</div>
+<button class="btn fz-btn mt-4" type="submit">Save {{ 'assessment' if 'assessment' in title|lower else 'details' }}</button></form></div>{% endblock %}

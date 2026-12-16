@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import empty %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+<div class="container fz-page">
+    <div class="fz-page-head"><h1 class="fz-title">Reports</h1></div>
+    <ul class="nav nav-pills fz-tabs mb-3">
+        {% for k, label, icon in [('revenue','Revenue','bi-currency-rupee'),('attendance','Attendance','bi-calendar-check-fill'),('members','Member list','bi-people-fill')] %}
+        <li class="nav-item"><a class="nav-link {% if kind == k %}active{% endif %}" href="{{ url_for('reports.reports', type=k) }}"><i class="bi {{ icon }}"></i> {{ label }}</a></li>{% endfor %}
+    </ul>
+    <div class="fz-card mb-4">
+        <form method="get" class="row g-3 align-items-end">
+            <input type="hidden" name="type" value="{{ kind }}">
+            {% if kind != 'members' %}
+            <div class="col-md-3"><label class="form-label" for="from">From</label><input class="form-control" id="from" name="from" type="date" value="{{ d_from.isoformat() }}"></div>
+            <div class="col-md-3"><label class="form-label" for="to">To</label><input class="form-control" id="to" name="to" type="date" value="{{ d_to.isoformat() }}"></div>
+            <div class="col-md-2"><button class="btn fz-btn w-100" type="submit">Show</button></div>
+            {% endif %}
+            <div class="col-md-4 ms-md-auto"><button class="btn fz-btn-dark w-100" type="submit" name="export" value="xlsx"><i class="bi bi-file-earmark-excel-fill"></i> Export to Excel</button></div>
+        </form>
+    </div>
+    <div class="fz-card">
+        {% if data %}
+        <div class="mb-3"><input class="form-control" data-search-target="#reportTable" placeholder="Search this report..."></div>
+        <div class="table-responsive"><table class="table table-striped align-middle mb-0" id="reportTable">
+            <thead><tr>{% for h in head %}<th>{{ h }}</th>{% endfor %}</tr></thead>
+            <tbody>{% for row in data %}<tr>{% for c in row %}
+                <td>{% if head[loop.index0] in ('Amount', 'Due') %}{{ c|inr }}{% else %}{{ c }}{% endif %}</td>{% endfor %}</tr>{% endfor %}</tbody>
+        </table></div>
+        <div class="fz-total mt-3">{{ total[0] }}: <strong>{% if kind == 'revenue' %}{{ total[1]|inr }}{% else %}{{ total[1] }}{% endif %}</strong></div>
+        {% else %}{{ empty('bi-bar-chart', 'No records for this report and date range.') }}{% endif %}
+    </div>
+</div>
+{% endblock %}

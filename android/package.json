@@ -1,0 +1,15 @@
+{
+  "name": "fitzone-android-assets",
+  "private": true,
+  "scripts": {
+    "bundle-assets": "node bundle-assets.js"
+  },
+  "dependencies": {
+    "@fontsource-variable/dm-sans": "5.2.8",
+    "@fontsource/barlow-condensed": "5.2.8",
+    "bootstrap": "5.3.3",
+    "bootstrap-icons": "1.11.3",
+    "chart.js": "4.4.3",
+    "html5-qrcode": "2.3.8"
+  }
+}

@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import badge, cal, empty %}
+{% block title %}My dashboard{% endblock %}
+{% block content %}
+<div class="container fz-page">
+    <div class="fz-card mb-4"><div class="d-flex justify-content-between align-items-center flex-wrap gap-3"><div><span class="fz-eyebrow">YOUR DAILY FITNESS SPACE</span><h2 class="fz-h3 mt-2 mb-1">My Diet & Fitness</h2><p class="text-muted mb-0">Meals, exercises, water intake and your recorded progress.</p></div><a class="btn fz-btn" href="{{ url_for('fitness.my_fitness') }}">Open my fitness plan</a></div></div>
+    <div class="fz-page-head"><div><h1 class="fz-title">Hello, {{ current_user.name.split()[0] }}</h1>
+        <p class="text-muted mb-0">{{ today.strftime('%A, %d %B %Y') }}</p></div>{{ badge(state) }}</div>
+
+    {% if state == 'expired' %}
+    <div class="alert alert-danger fz-alert d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <span><i class="bi bi-exclamation-triangle-fill"></i> Your membership ended on {{ m.end_date|dmy }}. You cannot check in until you renew.</span>
+        <span class="btn fz-btn fz-btn-sm">Renew now at the gym desk{% if gym.phone %}: {{ gym.phone }}{% endif %}</span></div>
+    {% elif state == 'expiring' %}
+    <div class="alert alert-warning fz-alert"><i class="bi bi-hourglass-split"></i> Your membership ends on {{ m.end_date|dmy }}. Renew at the gym desk to keep training.</div>
+    {% elif state == 'none' %}
+    <div class="alert alert-info fz-alert"><i class="bi bi-info-circle-fill"></i> You have no membership yet. Ask the gym desk to assign a plan.</div>
+    {% endif %}
+
+    <div class="row g-4">
+        <div class="col-md-6 col-xl-4"><div class="fz-card text-center">
+            <h2 class="fz-h3">Days left</h2>
+            <div class="fz-ring fz-ring-dark mx-auto" style="--p: {{ pct }}; --size: 190px;">
+                <div class="fz-ring-inner fz-ring-light"><span class="fz-ring-num text-dark">{{ left if left is not none and left >= 0 else 0 }}</span><span class="fz-ring-label text-muted">days left</span></div></div>
+            {% if m %}<p class="mt-3 mb-0">{{ m.plan.name }} plan<br><small class="text-muted">{{ m.start_date|dmy }} to {{ m.end_date|dmy }}</small></p>{% endif %}
+        </div></div>
+
+        <div class="col-md-6 col-xl-4"><div class="fz-card text-center">
+            <h2 class="fz-h3">My check-in QR</h2>
+            <img class="fz-qr" src="{{ url_for('attendance.qr_image', user_id=current_user.id) }}" alt="My QR code">
+            <p class="small text-muted mt-2 mb-0">Show this at the gym desk to check in.</p>
+        </div></div>
+
+        <div class="col-xl-4"><div class="fz-card">
+            <h2 class="fz-h3">Today's workout <small class="text-muted">({{ today.strftime('%a') }})</small></h2>
+            {% if todays %}
+            <ul class="list-unstyled mb-0">{% for i in todays %}
+                <li class="fz-ex"><i class="bi bi-lightning-charge-fill text-warning"></i> <strong>{{ i.exercise }}</strong>
+                    <span class="text-muted">{{ i.sets or '' }}{% if i.sets and i.reps %} x {% endif %}{{ i.reps or '' }}</span></li>{% endfor %}</ul>
+            <a class="d-inline-block mt-3" href="{{ url_for('member.workout') }}">See the full week</a>
+            {% elif plan %}{{ empty('bi-cup-hot', 'Rest day. No exercises today.') }}
+            {% else %}{{ empty('bi-clipboard2', 'No workout plan assigned yet.') }}{% endif %}
+        </div></div>
+
+        <div class="col-lg-6"><div class="fz-card">
+            <div class="d-flex justify-content-between align-items-center"><h2 class="fz-h3 mb-0">{{ today.strftime('%B %Y') }}</h2>
+                <span class="badge text-bg-success fz-badge">{{ attended }} day{{ '' if attended == 1 else 's' }} present</span></div>
+            <div class="mt-3">{{ cal(weeks) }}</div>
+        </div></div>
+
+        <div class="col-lg-6">
+            <div class="fz-card mb-4"><h2 class="fz-h3">Last payments</h2>
+                {% if payments %}<div class="table-responsive"><table class="table table-striped align-middle mb-0">
+                    <thead><tr><th>Receipt</th><th>Date</th><th class="text-end">Amount</th></tr></thead>
+                    <tbody>{% for p in payments %}<tr><td><a href="{{ url_for('payments.receipt', receipt_no=p.receipt_no) }}">{{ p.receipt_no }}</a>{% if p.is_void %} <span class="badge text-bg-secondary">Void</span>{% endif %}</td>
+                        <td>{{ p.paid_on|dmy }}</td><td class="text-end">{{ p.amount|inr }}</td></tr>{% endfor %}</tbody></table></div>
+                {% else %}{{ empty('bi-receipt', 'No payments yet.') }}{% endif %}</div>
+            <div class="fz-card"><h2 class="fz-h3">BMI calculator</h2>
+                <div class="row g-2 align-items-end">
+                    <div class="col-5"><label class="form-label" for="bmiHeight">Height (cm)</label><input class="form-control" id="bmiHeight" inputmode="decimal" value="{{ current_user.profile.height_cm or '' }}"></div>
+                    <div class="col-4"><label class="form-label" for="bmiWeight">Weight (kg)</label><input class="form-control" id="bmiWeight" inputmode="decimal" value="{{ current_user.profile.weight_kg or '' }}"></div>
+                    <div class="col-3"><button class="btn fz-btn w-100 px-2" type="button" id="bmiBtn">Calc</button></div></div>
+                <div id="bmiResult" class="fz-bmi mt-3"></div></div>
+        </div>
+    </div>
+</div>
+{% endblock %}

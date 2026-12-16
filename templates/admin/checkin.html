@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import csrf, empty %}
+{% block title %}Check-in desk{% endblock %}
+{% block content %}
+<div class="container fz-page">
+    <div class="fz-page-head"><h1 class="fz-title">Check-in desk</h1><span class="badge text-bg-dark fz-badge">{{ today_list|length }} today</span></div>
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <div class="fz-card">
+                <h2 class="fz-h3"><i class="bi bi-qr-code-scan text-warning"></i> Scan or enter QR token</h2>
+                <form method="post" id="tokenForm">
+                    {{ csrf() }}
+                    <input class="form-control fz-token" id="token" name="token" placeholder="Paste or scan the member token" autocomplete="off" autofocus>
+                    <button class="btn fz-btn w-100 mt-3" type="submit"><i class="bi bi-check2-circle"></i> Check in</button>
+                </form>
+                <button class="btn fz-btn-dark w-100 mt-3" type="button" id="camBtn"><i class="bi bi-camera-fill"></i> Scan with camera</button>
+                <div id="reader" class="mt-3"></div>
+            </div>
+            <div class="fz-card mt-4">
+                <h2 class="fz-h3">Mark manually</h2>
+                <form method="post">
+                    {{ csrf() }}
+                    <label class="form-label" for="member_id">Member</label>
+                    <select class="form-select" id="member_id" name="member_id" required>
+                        <option value="">Choose a member</option>
+                        {% for u in members %}<option value="{{ u.id }}">{{ u.name }} {% if u.mobile or u.email %}({{ u.mobile or u.email }}){% endif %}</option>{% endfor %}
+                    </select>
+                    <button class="btn fz-btn w-100 mt-3" type="submit">Mark present</button>
+                </form>
+            </div>
+        </div>
+        <div class="col-lg-7">
+            <div class="fz-card">
+                <h2 class="fz-h3">Today's check-ins</h2>
+                {% if today_list %}
+                <div class="table-responsive"><table class="table table-striped align-middle mb-0">
+                    <thead><tr><th>Time</th><th>Member</th><th>Method</th></tr></thead>
+                    <tbody>{% for a in today_list %}
+                        <tr><td>{{ a.check_in_time }}</td>
+                            <td><a href="{{ url_for('members.detail', user_id=a.member.id) }}">{{ a.member.name }}</a></td>
+                            <td><span class="badge rounded-pill text-bg-{{ 'success' if a.method == 'qr' else 'secondary' }} fz-badge">{{ a.method|upper }}</span></td></tr>
+                    {% endfor %}</tbody></table></div>
+                {% else %}{{ empty('bi-calendar-x', 'Nobody has checked in yet today.') }}{% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ asset_url('html5-qrcode.min.js', 'https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js') }}"></script>
+<script>
+document.getElementById('camBtn').addEventListener('click', function () {
+    if (typeof Html5Qrcode === 'undefined') { alert('Camera scanner could not load. Check the internet connection or type the token.'); return; }
+    var scanner = new Html5Qrcode('reader');
+    scanner.start({ facingMode: 'environment' }, { fps: 10, qrbox: 220 }, function (text) {
+        scanner.stop().then(function () {
+            document.getElementById('token').value = text;
+            document.getElementById('tokenForm').submit();
+        });
+    }).catch(function () { alert('Could not open the camera. Allow camera access or type the token.'); });
+    this.disabled = true;
+});
+</script>
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import csrf %}
+{% block title %}Demo payment checkout{% endblock %}
+{% block content %}
+<div class="container fz-page fz-checkout-page">
+    <div class="fz-page-head"><div><span class="fz-eyebrow">A PREVIEW OF YOUR NEXT STEP</span><h1 class="fz-title mt-2">Your membership. One easy checkout.</h1></div><a class="btn fz-btn-dark" href="{{ back_url }}">Back to payments</a></div>
+    <div class="fz-demo-notice" role="note"><i class="bi bi-info-circle" aria-hidden="true"></i><div><strong>Demo mode — no real money is charged.</strong><span>Try the payment experience with sample UPI, card or netbanking. No bank details, PIN or OTP needed.</span></div><span class="fz-demo-tag">DEMO ONLY</span></div>
+    <div class="fz-checkout-grid">
+        <aside class="fz-order-summary">
+            <div class="fz-order-photo"><img src="{{ url_for('static', filename='media/gym-floor.jpg') }}" alt="Free weights and training equipment on the gym floor"><span><i class="bi bi-lightning-charge-fill" aria-hidden="true"></i> INVEST IN YOUR STRONG.</span></div>
+            <div class="fz-order-body"><span class="fz-eyebrow">{{ 'SAMPLE ORDER' if order.sample else 'MEMBERSHIP PREVIEW' }}</span><h2>{{ order.plan_name }}</h2><p class="text-muted">{{ order.period }}</p><dl class="fz-checkout-breakdown"><div><dt>Member</dt><dd>{{ order.member_name }}</dd></div><div><dt>{{ 'Plan amount' if order.sample else 'Outstanding balance' }}</dt><dd>{{ amount|inr }}</dd></div><div><dt>Demo charges</dt><dd>{{ 0|inr }}</dd></div></dl><div class="fz-checkout-total"><span>Simulated total</span><strong>{{ amount|inr }}</strong></div><p class="fz-order-note"><i class="bi bi-info-circle" aria-hidden="true"></i>{{ 'This is a sample plan for trying checkout.' if order.sample else 'Your real membership balance stays unchanged during this demo.' }}</p></div>
+        </aside>
+        <section class="fz-gateway-card" aria-labelledby="gateway-title">
+            <div class="fz-gateway-brand"><span class="fz-brand-mark"><i class="bi bi-lightning-charge-fill" aria-hidden="true"></i></span><strong>FitZone <span>Pay</span></strong><span class="fz-demo-tag">DEMO</span></div>
+            <h2 id="gateway-title">Choose how to pay</h2><p class="text-muted">A quick preview. Zero real charges.</p>
+            <form method="post" action="{{ url_for('demo_payments.complete', order_id=order_id) }}" id="demoCheckoutForm">
+                {{ csrf() }}
+                <fieldset class="fz-methods"><legend class="visually-hidden">Payment method</legend>
+                    {% for key, icon, label, description in [('upi','bi-qr-code-scan','UPI','Any UPI app'),('card','bi-credit-card','Card','Debit or credit'),('netbanking','bi-bank','Netbanking','Bank account')] %}
+                    <label class="fz-method-option"><input type="radio" name="payment_method" value="{{ key }}" {% if key == 'upi' %}checked{% endif %} required><span><i class="bi {{ icon }}" aria-hidden="true"></i><strong>{{ label }}</strong><small>{{ description }}</small></span></label>
+                    {% endfor %}
+                </fieldset>
+                <div class="fz-method-preview" id="paymentMethodPreview" aria-live="polite"><span class="fz-method-preview-icon"><i class="bi bi-phone" id="paymentPreviewIcon" aria-hidden="true"></i></span><div><h3 id="paymentPreviewTitle">UPI payment preview</h3><p id="paymentPreviewText">Try a UPI-style checkout. No UPI ID, app approval or PIN is required in demo mode.</p></div></div>
+                <div class="fz-demo-sample"><span><i class="bi bi-stars" aria-hidden="true"></i> Ready to try it?</span><p>Select a payment method and continue. We'll show a demo confirmation for {{ amount|inr }}.</p></div>
+                <details class="fz-demo-scenarios"><summary>Test a different payment result</summary><label class="form-label mt-3" for="outcome">Demo result</label><select class="form-select" id="outcome" name="outcome"><option value="success">Successful payment</option><option value="failed">Failed payment</option></select></details>
+                <button class="btn fz-btn w-100 mt-4" type="submit" name="action" value="pay" id="demoPayButton"><i class="bi bi-lock" aria-hidden="true"></i> Simulate payment · {{ amount|inr }}</button>
+                <button class="fz-cancel-payment" type="submit" name="action" value="cancel" formnovalidate>Cancel demo payment</button>
+                <p class="fz-gateway-footnote"><i class="bi bi-shield-check" aria-hidden="true"></i> Preview only. No payment credentials are collected.</p>
+            </form>
+        </section>
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/demo-payments.js') }}"></script>{% endblock %}

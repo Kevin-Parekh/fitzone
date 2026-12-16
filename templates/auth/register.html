@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import csrf, err %}
+{% block title %}Join FitZone{% endblock %}
+{% block content %}
+<div class="container fz-auth">
+    <div class="fz-auth-layout">
+        <aside class="fz-auth-visual"><img src="{{ url_for('static', filename='media/strength-training.jpg') }}" alt="Strength training with dumbbells at the gym"><div><span class="fz-eyebrow">MAKE ROOM FOR A STRONGER YOU</span><h2>THIS IS<br> YOUR <span>DAY ONE.</span></h2><p>A fresh start. A stronger routine. A community that shows up with you.</p></div></aside>
+        <div class="fz-auth-form">
+        <span class="fz-eyebrow">WELCOME TO THE CLUB</span>
+        <h1 class="fz-h2 mb-2">Find your FitZone.</h1>
+        <p class="text-muted">Create your account, then visit the gym desk to activate your membership.</p>
+        {% if not config.DEVICE_MODE %}{% include "auth/_google_button.html" %}{% endif %}
+        <form method="post" novalidate>
+            {{ csrf() }}
+            <label class="form-label" for="name">Full name</label>
+            <input class="form-control" id="name" name="name" value="{{ v.get('name','') }}" autocomplete="name" placeholder="Your full name" required>
+            {{ err(errors,'name') }}
+            <label class="form-label mt-3" for="mobile">Mobile number</label>
+            <input class="form-control" id="mobile" name="mobile" type="tel" value="{{ v.get('mobile','') }}" autocomplete="tel-national" placeholder="10-digit mobile number" inputmode="numeric" maxlength="10" required>
+            {{ err(errors,'mobile') }}
+            <label class="form-label mt-3" for="email">Email (optional)</label>
+            <input class="form-control" id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com" value="{{ v.get('email','') }}">
+            <label class="form-label mt-3" for="password">Password</label>
+            <input class="form-control" id="password" name="password" type="password" autocomplete="new-password" placeholder="At least 6 characters" minlength="6" required>
+            {{ err(errors,'password') }}
+            <label class="form-label mt-3" for="confirm">Confirm password</label>
+            <input class="form-control" id="confirm" name="confirm" type="password" autocomplete="new-password" placeholder="Re-enter your password" required>
+            {{ err(errors,'confirm') }}
+            {% if not config.DEVICE_MODE %}{% include "auth/_captcha.html" %}{% endif %}
+            <button class="btn fz-btn w-100 mt-3" type="submit">Create account</button>
+        </form>
+        <p class="mt-4 mb-0 text-center">Already a member? <a href="{{ url_for('auth.login') }}">Login</a></p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

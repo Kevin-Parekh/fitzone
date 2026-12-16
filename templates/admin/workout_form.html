@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import csrf, err %}
+{% block title %}{{ 'Edit workout plan' if plan else 'Create workout plan' }}{% endblock %}
+{% block content %}
+<div class="container fz-page">
+    <div class="fz-page-head"><h1 class="fz-title">{{ 'Edit workout plan' if plan else 'Create workout plan' }}</h1>
+        <a class="btn fz-btn-dark" href="{{ url_for('workouts.list_workouts') }}"><i class="bi bi-arrow-left"></i> Back</a></div>
+    <form method="post" novalidate>
+        {{ csrf() }}
+        <div class="fz-card mb-4">
+            <div class="row g-3">
+                <div class="col-md-6"><label class="form-label" for="name">Plan name</label>
+                    <input class="form-control" id="name" name="name" value="{{ v.get('name','') }}" required>{{ err(errors,'name') }}</div>
+                <div class="col-md-3"><label class="form-label" for="goal">Goal</label>
+                    <select class="form-select" id="goal" name="goal">{% for g in goals %}<option value="{{ g }}" {% if v.get('goal') == g %}selected{% endif %}>{{ g|title }}</option>{% endfor %}</select>{{ err(errors,'goal') }}</div>
+                <div class="col-md-3"><label class="form-label" for="level">Level</label>
+                    <select class="form-select" id="level" name="level">{% for l in levels %}<option value="{{ l }}" {% if v.get('level') == l %}selected{% endif %}>{{ l|title }}</option>{% endfor %}</select>{{ err(errors,'level') }}</div>
+                <div class="col-12"><label class="form-label" for="diet_notes">Diet notes</label>
+                    <textarea class="form-control" id="diet_notes" name="diet_notes" rows="3">{{ v.get('diet_notes','') }}</textarea></div>
+            </div>
+        </div>
+        <div class="fz-card">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="fz-h3 mb-0">Day-wise exercises</h2>
+                <button class="btn fz-btn fz-btn-sm" type="button" id="addRow"><i class="bi bi-plus-lg"></i> Add exercise</button></div>
+            {{ err(errors,'items') }}
+            <div id="rows">
+                {% for r in rows %}
+                <div class="row g-2 mb-2 fz-wrow">
+                    <div class="col-4 col-md-2"><select class="form-select" name="day">{% for d in days %}<option {% if r.day == d %}selected{% endif %}>{{ d }}</option>{% endfor %}</select></div>
+                    <div class="col-8 col-md-5"><input class="form-control" name="exercise" placeholder="Exercise" value="{{ r.exercise }}"></div>
+                    <div class="col-4 col-md-2"><input class="form-control" name="sets" placeholder="Sets" inputmode="numeric" value="{{ r.sets }}"></div>
+                    <div class="col-5 col-md-2"><input class="form-control" name="reps" placeholder="Reps" value="{{ r.reps }}"></div>
+                    <div class="col-3 col-md-1"><button class="btn btn-outline-danger w-100 h-100 rm" type="button" title="Remove"><i class="bi bi-trash-fill"></i></button></div>
+                </div>{% endfor %}
+            </div>
+            <button class="btn fz-btn mt-3" type="submit"><i class="bi bi-check-lg"></i> Save workout plan</button>
+        </div>
+    </form>
+    <template id="rowTpl">
+        <div class="row g-2 mb-2 fz-wrow">
+            <div class="col-4 col-md-2"><select class="form-select" name="day">{% for d in days %}<option>{{ d }}</option>{% endfor %}</select></div>
+            <div class="col-8 col-md-5"><input class="form-control" name="exercise" placeholder="Exercise"></div>
+            <div class="col-4 col-md-2"><input class="form-control" name="sets" placeholder="Sets" inputmode="numeric"></div>
+            <div class="col-5 col-md-2"><input class="form-control" name="reps" placeholder="Reps"></div>
+            <div class="col-3 col-md-1"><button class="btn btn-outline-danger w-100 h-100 rm" type="button" title="Remove"><i class="bi bi-trash-fill"></i></button></div>
+        </div>
+    </template>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+(function () {
+    var rows = document.getElementById('rows'), tpl = document.getElementById('rowTpl');
+    document.getElementById('addRow').addEventListener('click', function () {
+        var node = tpl.content.cloneNode(true);
+        var last = rows.querySelector('.fz-wrow:last-child select');
+        if (last) node.querySelector('select').value = last.value;   // same day as the previous row
+        rows.appendChild(node);
+        rows.querySelector('.fz-wrow:last-child input[name=exercise]').focus();
+    });
+    rows.addEventListener('click', function (e) {
+        var btn = e.target.closest('.rm');
+        if (btn && rows.querySelectorAll('.fz-wrow').length > 1) btn.closest('.fz-wrow').remove();
+    });
+})();
+</script>
+{% endblock %}

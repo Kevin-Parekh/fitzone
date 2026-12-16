@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import badge, stat, empty %}
+{% block title %}Admin dashboard{% endblock %}
+{% block content %}
+<div class="container fz-page">
+    <div class="fz-page-head">
+        <div><h1 class="fz-title">Admin dashboard</h1><p class="text-muted mb-0">{{ today.strftime('%A, %d %B %Y') }}</p></div>
+        <div class="d-flex gap-2 flex-wrap">
+            <a class="btn fz-btn" href="{{ url_for('members.new_member') }}"><i class="bi bi-person-plus-fill"></i> Add member</a>
+            <a class="btn fz-btn-dark" href="{{ url_for('attendance.checkin') }}"><i class="bi bi-qr-code-scan"></i> Check-in desk</a>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-lg">{{ stat('#111827', 'bi-people-fill', 'Total members', total) }}</div>
+        <div class="col-6 col-lg">{{ stat('#22C55E', 'bi-person-check-fill', 'Active members', active_count) }}</div>
+        <div class="col-6 col-lg">{{ stat('#EAB308', 'bi-hourglass-split', 'Expiring soon', expiring|length) }}</div>
+        <div class="col-6 col-lg">{{ stat('#F97316', 'bi-qr-code-scan', "Today's check-ins", checkins_today) }}</div>
+        <div class="col-12 col-lg">{{ stat('#0EA5E9', 'bi-currency-rupee', 'This month revenue', this_month|inr) }}</div>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-lg-6"><div class="fz-card"><h2 class="fz-h3">Revenue by month</h2><canvas id="revChart" height="200"></canvas></div></div>
+        <div class="col-lg-6"><div class="fz-card"><h2 class="fz-h3">Attendance, last 14 days</h2><canvas id="attChart" height="200"></canvas></div></div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-xl-6">
+            <div class="fz-card fz-card-yellow">
+                <h2 class="fz-h3"><i class="bi bi-hourglass-split text-warning"></i> Expiring in 7 days</h2>
+                {% if expiring %}
+                <div class="table-responsive"><table class="table table-striped align-middle mb-0">
+                    <thead><tr><th>Member</th><th>Ends</th><th>Left</th><th></th></tr></thead>
+                    <tbody>{% for r in expiring %}
+                        <tr><td><a href="{{ url_for('members.detail', user_id=r.user.id) }}">{{ r.user.name }}</a><div class="small text-muted">{{ r.user.mobile or r.user.email or "" }}</div></td>
+                            <td>{{ r.membership.end_date|dmy }}</td>
+                            <td><span class="badge rounded-pill text-bg-warning fz-badge">{{ r.days_left }} day{{ '' if r.days_left == 1 else 's' }}</span></td>
+                            <td class="text-end"><a class="btn btn-sm fz-btn fz-btn-sm" href="{{ url_for('members.assign_membership', user_id=r.user.id) }}">Renew</a></td></tr>
+                    {% endfor %}</tbody></table></div>
+                {% else %}{{ empty('bi-emoji-smile', 'Nobody is expiring this week.') }}{% endif %}
+            </div>
+        </div>
+        <div class="col-xl-6">
+            <div class="fz-card fz-card-red">
+                <h2 class="fz-h3"><i class="bi bi-x-octagon-fill text-danger"></i> Expired memberships</h2>
+                {% if expired %}
+                <div class="table-responsive"><table class="table table-striped align-middle mb-0">
+                    <thead><tr><th>Member</th><th>Ended</th><th>Due</th><th></th></tr></thead>
+                    <tbody>{% for r in expired %}
+                        <tr><td><a href="{{ url_for('members.detail', user_id=r.user.id) }}">{{ r.user.name }}</a><div class="small text-muted">{{ r.user.mobile or r.user.email or "" }}</div></td>
+                            <td>{{ r.membership.end_date|dmy }}</td>
+                            <td>{% if r.due > 0 %}<span class="text-danger fw-semibold">{{ r.due|inr }}</span>{% else %}-{% endif %}</td>
+                            <td class="text-end"><a class="btn btn-sm fz-btn fz-btn-sm" href="{{ url_for('members.assign_membership', user_id=r.user.id) }}">Renew</a></td></tr>
+                    {% endfor %}</tbody></table></div>
+                {% else %}{{ empty('bi-emoji-smile', 'No expired memberships.') }}{% endif %}
+            </div>
+        </div>
+        <div class="col-12">
+            <div class="fz-card">
+                <h2 class="fz-h3">Recent payments</h2>
+                {% if recent %}
+                <div class="table-responsive"><table class="table table-striped align-middle mb-0">
+                    <thead><tr><th>Receipt</th><th>Member</th><th>Date</th><th>Method</th><th class="text-end">Amount</th></tr></thead>
+                    <tbody>{% for p in recent %}
+                        <tr><td><a href="{{ url_for('payments.receipt', receipt_no=p.receipt_no) }}">{{ p.receipt_no }}</a>{% if p.is_void %} <span class="badge text-bg-secondary">Void</span>{% endif %}</td>
+                            <td>{{ p.membership.member.name }}</td><td>{{ p.paid_on|dmy }}</td><td>{{ p.method|upper }}</td>
+                            <td class="text-end fw-semibold">{{ p.amount|inr }}</td></tr>
+                    {% endfor %}</tbody></table></div>
+                {% else %}{{ empty('bi-receipt', 'No payments recorded yet.') }}{% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ asset_url('chart.umd.js', 'https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js') }}"></script>
+<script>
+new Chart(document.getElementById('revChart'), {
+    type: 'bar',
+    data: { labels: {{ rev_labels|tojson }}, datasets: [{ label: 'Revenue (Rs.)', data: {{ rev_values|tojson }},
+            backgroundColor: '#F97316', borderRadius: 8 }] },
+    options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+});
+new Chart(document.getElementById('attChart'), {
+    type: 'line',
+    data: { labels: {{ att_labels|tojson }}, datasets: [{ label: 'Check-ins', data: {{ att_values|tojson }},
+            borderColor: '#22C55E', backgroundColor: 'rgba(34,197,94,.18)', fill: true, tension: .3 }] },
+    options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+});
+</script>
+{% endblock %}

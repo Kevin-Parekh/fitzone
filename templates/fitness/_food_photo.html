@@ -1,0 +1,4 @@
+{% macro food_photo(name, photo_id=none) %}
+    {% set photo = food_photo_url(name, photo_id or none) %}
+    {% if photo %}<img class="fz-food-photo" src="{{ photo }}" alt="{{ name }}" width="88" height="64" loading="lazy" decoding="async">{% endif %}
+{% endmacro %}

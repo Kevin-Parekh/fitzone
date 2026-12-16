@@ -1,0 +1,14 @@
+{% macro google_label() %}
+<span class="fz-google-mark"><img src="{{ url_for('static', filename='media/google-g.png') }}"
+                                 alt="" width="18" height="18"></span>
+<span>Continue with Google</span>
+{% endmacro %}
+<div class="fz-google-choice">
+    {% if google_enabled %}
+    <a class="btn fz-google-button w-100" href="{{ url_for('auth.google_start') }}">{{ google_label() }}</a>
+    {% else %}
+    <button class="btn fz-google-button w-100" type="button" disabled aria-describedby="google_setup_status">{{ google_label() }}</button>
+    <p class="form-text text-center mb-0" id="google_setup_status">Google setup pending. Use your mobile number for now.</p>
+    {% endif %}
+    <span class="mb-3">or use your mobile number</span>
+</div>

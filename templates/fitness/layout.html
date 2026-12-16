@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static',filename='css/fitness.css') }}">{% endblock %}
+{% block content %}<div class="container fz-page fitness-page">
+<div class="fitness-module-head no-print"><span class="fz-eyebrow">FITZONE / DIET & FITNESS</span><span class="small text-muted">{{ 'Your plan. Your daily progress.' if current_user.role == 'member' else 'Personal plans. Recorded progress.' }}</span></div>
+{% if current_user.role in ['admin','trainer'] %}<nav class="fitness-nav no-print" aria-label="Fitness module">
+{% for endpoint,label,args in [('fitness.dashboard','Overview',{}),('fitness.diets','Diet plans',{}),('fitness.workouts','Workout plans',{}),('fitness.catalog','Food items',{'kind':'foods'}),('fitness.exercises','Exercises',{}),('fitness.forms','Forms & reports',{})] %}<a class="{% if request.endpoint==endpoint %}active{% endif %}" href="{{ url_for(endpoint,**args) }}">{{ label }}</a>{% endfor %}
+{% if current_user.role=='admin' %}<a href="{{ url_for('fitness.trainers') }}">Trainer access</a>{% endif %}
+</nav>{% endif %}
+{% block fitness_content %}{% endblock %}</div>{% endblock %}
+{% block scripts %}<script src="{{ url_for('static',filename='js/fitness.js') }}"></script>{% block fitness_scripts %}{% endblock %}{% endblock %}

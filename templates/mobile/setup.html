@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import csrf, err %}
+{% block title %}Set up FitZone{% endblock %}
+{% block content %}
+<div class="container fz-auth">
+    <div class="fz-auth-form mx-auto" style="max-width: 540px">
+        <h1 class="fz-h2 mb-2">Set up FitZone</h1>
+        <p class="text-muted">Create the administrator for this phone. FitZone keeps gym records on this device.</p>
+        <form method="post">
+            {{ csrf() }}
+            <div class="mb-3">
+                <label class="form-label" for="gym_name">Gym name</label>
+                <input class="form-control" id="gym_name" name="gym_name" value="{{ request.form.get('gym_name', 'FitZone Gym') }}" maxlength="150" required>
+                {{ err(errors, 'gym_name') }}
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="name">Your name</label>
+                <input class="form-control" id="name" name="name" value="{{ request.form.get('name', '') }}" maxlength="150" autocomplete="name" required>
+                {{ err(errors, 'name') }}
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="mobile">Mobile number</label>
+                <input class="form-control" id="mobile" name="mobile" value="{{ request.form.get('mobile', '') }}" type="tel" inputmode="tel" autocomplete="username" maxlength="16" required>
+                {{ err(errors, 'mobile') }}
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="password">Password</label>
+                <input class="form-control" id="password" name="password" type="password" minlength="8" maxlength="128" autocomplete="new-password" required>
+                {{ err(errors, 'password') }}
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="confirm">Confirm password</label>
+                <input class="form-control" id="confirm" name="confirm" type="password" minlength="8" maxlength="128" autocomplete="new-password" required>
+                {{ err(errors, 'confirm') }}
+            </div>
+            <div class="form-check mb-4">
+                <input class="form-check-input" type="checkbox" name="starters" id="starters" {% if request.method == 'GET' or request.form.get('starters') %}checked{% endif %}>
+                <label class="form-check-label" for="starters">Add editable starter memberships, diet plans and workouts</label>
+            </div>
+            <button type="submit" class="btn fz-btn w-100">Create admin account</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

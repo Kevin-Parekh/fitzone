@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import csrf, err, empty %}
+{% block title %}Record payment{% endblock %}
+{% block content %}
+<div class="container fz-page">
+    <div class="fz-page-head"><h1 class="fz-title">Record payment</h1><a class="btn fz-btn-dark" href="{{ url_for('demo_payments.checkout') }}"><i class="bi bi-credit-card" aria-hidden="true"></i> Try demo gateway</a></div>
+    <div class="fz-demo-notice mb-4"><i class="bi bi-info-circle" aria-hidden="true"></i><div><strong>Online payment preview is available.</strong><span>The demo gateway simulates UPI, card and netbanking. Use the form below only to record an actual payment received at the desk.</span></div><span class="fz-demo-tag">DEMO GATEWAY</span></div>
+    <div class="fz-card">
+        {% if options %}
+        <form method="post" novalidate>
+            {{ csrf() }}
+            <div class="row g-3">
+                <div class="col-12"><label class="form-label" for="membership_id">Member and membership (only unpaid ones are listed)</label>
+                    <select class="form-select" id="membership_id" name="membership_id" required>
+                        <option value="">Choose</option>
+                        {% for m, due in options %}<option value="{{ m.id }}" data-due="{{ due }}" {% if v.get('membership_id')|string == m.id|string %}selected{% endif %}>
+                            {{ m.member.name }} - {{ m.plan.name }} ({{ m.start_date|dmy }} to {{ m.end_date|dmy }}) - due {{ due|inr }}</option>{% endfor %}
+                    </select>{{ err(errors,'membership_id') }}
+                    <div class="small text-muted mt-1" id="dueHint"></div></div>
+                <div class="col-md-3"><label class="form-label" for="amount">Amount (Rs.)</label>
+                    <input class="form-control" id="amount" name="amount" value="{{ v.get('amount','') }}" inputmode="decimal" required>{{ err(errors,'amount') }}</div>
+                <div class="col-md-3"><label class="form-label" for="method">Method</label>
+                    <select class="form-select" id="method" name="method">
+                        <option value="cash" {% if v.get('method') == 'cash' %}selected{% endif %}>Cash</option>
+                        <option value="upi" {% if v.get('method') == 'upi' %}selected{% endif %}>UPI</option></select>{{ err(errors,'method') }}</div>
+                <div class="col-md-3"><label class="form-label" for="paid_on">Paid on</label>
+                    <input class="form-control" id="paid_on" name="paid_on" type="date" max="{{ today.isoformat() }}" value="{{ v.get('paid_on','') }}">{{ err(errors,'paid_on') }}</div>
+                <div class="col-md-3"><label class="form-label" for="reference">Reference (optional)</label>
+                    <input class="form-control" id="reference" name="reference" value="{{ v.get('reference','') }}"></div>
+            </div>
+            <button class="btn fz-btn mt-4" type="submit"><i class="bi bi-receipt"></i> Save and show receipt</button>
+        </form>
+        {% else %}{{ empty('bi-check-circle', 'Every membership is fully paid. Nothing is due.') }}{% endif %}
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+(function () {
+    var sel = document.getElementById('membership_id'), hint = document.getElementById('dueHint'), amt = document.getElementById('amount');
+    if (!sel) return;
+    function show(fill) {
+        var o = sel.options[sel.selectedIndex];
+        if (o && o.dataset.due) { hint.textContent = 'You can collect up to Rs. ' + o.dataset.due + ' for this membership.'; if (fill && !amt.value) amt.value = o.dataset.due; }
+        else hint.textContent = '';
+    }
+    sel.addEventListener('change', function () { show(true); });
+    show(true);
+})();
+</script>
+{% endblock %}

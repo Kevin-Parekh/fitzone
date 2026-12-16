@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import csrf, err %}
+{% block title %}Gym settings{% endblock %}
+{% block content %}
+<div class="container fz-page">
+    <div class="fz-page-head"><h1 class="fz-title">Gym settings</h1></div>
+    <div class="fz-card">
+        <form method="post" novalidate>
+            {{ csrf() }}
+            <div class="row g-3">
+                <div class="col-md-6"><label class="form-label" for="gym_name">Gym name</label>
+                    <input class="form-control" id="gym_name" name="gym_name" value="{{ request.form.get('gym_name', s.gym_name or '') }}" required>{{ err(errors,'gym_name') }}</div>
+                <div class="col-md-6"><label class="form-label" for="phone">Phone</label>
+                    <input class="form-control" id="phone" name="phone" value="{{ request.form.get('phone', s.phone or '') }}"></div>
+                <div class="col-12"><label class="form-label" for="address">Address</label>
+                    <textarea class="form-control" id="address" name="address" rows="2">{{ request.form.get('address', s.address or '') }}</textarea></div>
+                <div class="col-12"><label class="form-label" for="receipt_footer">Receipt footer text</label>
+                    <input class="form-control" id="receipt_footer" name="receipt_footer" value="{{ request.form.get('receipt_footer', s.receipt_footer or '') }}"></div>
+            </div>
+            <button class="btn fz-btn mt-4" type="submit"><i class="bi bi-check-lg"></i> Save settings</button>
+        </form>
+    </div>
+    {% if config.DEVICE_MODE %}
+    <div class="fz-card mt-3">
+        <h2 class="h5">Device data</h2>
+        <p>Save a private copy of gym records and photos before replacing or resetting this phone.</p>
+        <div class="d-flex flex-wrap gap-2">
+            <a class="btn fz-btn" href="{{ url_for('mobile.backup') }}">Export backup</a>
+            <form method="post" action="{{ url_for('mobile.starter_plans') }}">
+                {{ csrf() }}
+                <button class="btn fz-btn-dark" type="submit">Add starter plans</button>
+            </form>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

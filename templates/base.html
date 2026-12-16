@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="description" content="FitZone Bhavnagar. Find your strength with gym memberships, personal workout plans and easy QR check-ins.">
+    <meta name="theme-color" content="#101010" id="themeColor">
+    <title>{% block title %}FitZone Gym{% endblock %} | FitZone</title>
+    <script>
+        (function () {
+            var theme = 'dark';
+            try { var saved = localStorage.getItem('fitzone-theme'); if (saved === 'light' || saved === 'dark') theme = saved; } catch (e) {}
+            document.documentElement.dataset.theme = theme;
+            document.documentElement.dataset.bsTheme = theme;
+            document.documentElement.style.colorScheme = theme;
+            document.getElementById('themeColor').content = theme === 'dark' ? '#101010' : '#ffffff';
+        })();
+    </script>
+    <link rel="icon" href="{{ url_for('static', filename='media/favicon.svg') }}" type="image/svg+xml">
+    {% if config.DEVICE_MODE %}
+    <link href="{{ url_for('static', filename='vendor/fonts.css') }}" rel="stylesheet">
+    {% else %}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=DM+Sans:wght@400;500;600;650;700;800&display=swap" rel="stylesheet">
+    {% endif %}
+    <link href="{{ asset_url('bootstrap.min.css', 'https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css') }}" rel="stylesheet">
+    <link href="{{ asset_url('bootstrap-icons.min.css', 'https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css') }}" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/payments.css') }}" rel="stylesheet">
+    {% block head %}{% endblock %}
+</head>
+{% set ep = request.endpoint or '' %}
+<body class="fz-body {% if ep == 'home' %}fz-home{% endif %} {% if current_user.is_authenticated %}fz-workspace{% endif %}">
+<a class="fz-skip-link" href="#main-content">Skip to content</a>
+{% macro nl(endpoint, icon, label, prefix=None) %}
+<li class="nav-item"><a class="nav-link {% if ep == endpoint or (prefix and ep.startswith(prefix)) %}active{% endif %}" {% if ep == endpoint or (prefix and ep.startswith(prefix)) %}aria-current="page"{% endif %} href="{{ url_for(endpoint) }}"><i class="bi {{ icon }}" aria-hidden="true"></i><span>{{ label }}</span></a></li>
+{% endmacro %}
+<nav class="navbar fz-navbar sticky-top {% if current_user.is_authenticated %}fz-workspace-nav{% endif %}" aria-label="Main navigation">
+    <div class="container fz-nav-container">
+        <a class="navbar-brand fz-brand" href="{{ url_for('home') }}" aria-label="FitZone home"><span class="fz-brand-mark"><i class="bi bi-lightning-charge-fill" aria-hidden="true"></i></span>FIT<span>ZONE</span><span class="fz-brand-period">.</span></a>
+        <div class="fz-nav-tools">
+            <div class="fz-theme-switch" role="group" aria-label="Website theme">
+                <button type="button" data-set-theme="light" aria-label="White theme" title="White theme" aria-pressed="false"><i class="bi bi-sun" aria-hidden="true"></i></button>
+                <button type="button" data-set-theme="dark" aria-label="Black theme" title="Black theme" aria-pressed="true"><i class="bi bi-moon-stars" aria-hidden="true"></i></button>
+            </div>
+            <button class="fz-menu-toggle" type="button" aria-controls="fzNav" aria-expanded="false" aria-label="Open navigation"><i class="bi bi-list" aria-hidden="true"></i></button>
+        </div>
+        <div class="fz-nav-links" id="fzNav">
+            <ul class="navbar-nav">
+                {% if current_user.is_authenticated and current_user.role == 'admin' %}
+                    {{ nl('admin.dashboard', 'bi-grid-1x2', 'Dashboard') }}
+                    {{ nl('members.list_members', 'bi-people', 'Members', 'members.') }}
+                    {{ nl('attendance.checkin', 'bi-qr-code-scan', 'Check-in') }}
+                    {{ nl('payments.new_payment', 'bi-wallet2', 'Payment') }}
+                    {{ nl('plans.list_plans', 'bi-tag', 'Plans', 'plans.') }}
+                    {{ nl('workouts.list_workouts', 'bi-activity', 'Workouts', 'workouts.') }}
+                    {{ nl('fitness.dashboard', 'bi-heart-pulse', 'Fitness', 'fitness.') }}
+                    {{ nl('reports.reports', 'bi-bar-chart', 'Reports') }}
+                    {{ nl('admin.settings', 'bi-gear', 'Settings') }}
+                {% elif current_user.is_authenticated and current_user.role == 'trainer' %}
+                    {{ nl('fitness.dashboard', 'bi-grid-1x2', 'Fitness dashboard') }}
+                    {{ nl('fitness.diets', 'bi-journal', 'Diet plans') }}
+                    {{ nl('fitness.workouts', 'bi-activity', 'Workout plans') }}
+                    {{ nl('fitness.forms', 'bi-file-earmark-pdf', 'Forms & reports') }}
+                {% elif current_user.is_authenticated %}
+                    {{ nl('member.dashboard', 'bi-grid-1x2', 'Dashboard') }}
+                    {{ nl('member.payments', 'bi-wallet2', 'Payments') }}
+                    {{ nl('member.attendance', 'bi-calendar-check', 'Attendance') }}
+                    {{ nl('member.workout', 'bi-activity', 'Workout') }}
+                    {{ nl('fitness.my_fitness', 'bi-heart-pulse', 'My Diet & Fitness') }}
+                    {{ nl('member.profile', 'bi-person', 'Profile') }}
+                {% else %}
+                    <li class="nav-item"><a class="nav-link {% if ep == 'home' %}active{% endif %}" href="{{ url_for('home') }}">Home</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('home') }}#programs">Training</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('home') }}#fitness-plans">Diet & fitness</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('home') }}#facilities">The gym</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('home') }}#plans">Memberships</a></li>
+                    <li class="nav-item fz-login-nav"><a class="nav-link {% if ep == 'auth.login' %}active{% endif %}" href="{{ url_for('auth.login') }}">Member login</a></li>
+                    <li class="nav-item"><a class="btn fz-btn fz-btn-sm" href="{{ url_for('auth.register') }}">Join the club</a></li>
+                {% endif %}
+                {% if current_user.is_authenticated %}
+                <li class="nav-item dropdown fz-account">
+                    <button class="nav-link dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false"><span class="fz-user-initial">{{ current_user.name[:1]|upper }}</span><span>{{ current_user.name.split()[0] }}</span></button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" href="{{ url_for('auth.change_password') }}"><i class="bi bi-key" aria-hidden="true"></i> Change password</a></li>
+                        <li><a class="dropdown-item" href="{{ url_for('auth.logout') }}"><i class="bi bi-box-arrow-right" aria-hidden="true"></i> Logout</a></li>
+                    </ul>
+                </li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+</nav>
+{% if current_user.is_authenticated and ep != 'home' %}
+<div class="fz-workspace-banner no-print">
+    <img src="{{ url_for('static', filename='media/gym-floor.jpg') }}" alt="" class="fz-banner-image">
+    <div class="container"><span class="fz-eyebrow">FITZONE / {{ 'MANAGEMENT' if current_user.role == 'admin' else 'TRAINER SPACE' if current_user.role == 'trainer' else 'MEMBER SPACE' }}</span><p>{{ 'A stronger gym starts here.' if current_user.role == 'admin' else 'One session closer to your goals.' }}</p><span class="fz-banner-caption"><i class="bi bi-lightning-charge-fill" aria-hidden="true"></i> SHOW UP FOR YOURSELF.</span></div>
+</div>
+{% endif %}
+{% include "partials/flash.html" %}
+<main class="fz-main" id="main-content" tabindex="-1">{% block content %}{% endblock %}</main>
+<footer class="fz-footer">
+    <div class="container">
+        <div class="fz-footer-top">
+            <div><a class="fz-brand" href="{{ url_for('home') }}"><span class="fz-brand-mark"><i class="bi bi-lightning-charge-fill" aria-hidden="true"></i></span>FIT<span>ZONE</span><span class="fz-brand-period">.</span></a><p>Your space. Your pace. Your next level.</p></div>
+            <div class="fz-footer-links"><a href="{{ url_for('home') }}#programs">Training</a><a href="{{ url_for('home') }}#plans">Memberships</a><a href="{{ url_for('auth.login') }}">Member login</a></div>
+            <div class="fz-footer-location"><i class="bi bi-geo-alt" aria-hidden="true"></i><span>{{ gym.address or 'Bhavnagar, Gujarat' }}{% if gym.phone %}<a href="tel:{{ gym.phone }}">{{ gym.phone }}</a>{% endif %}</span></div>
+        </div>
+        <div class="fz-footer-bottom"><span>&copy; {{ today.year }} FitZone. Built for the work.</span><span>Developed by <strong>Khushal Rathod</strong> · Conzapp Technologies LLP</span></div>
+    </div>
+</footer>
+<button class="fz-back-top no-print" type="button" aria-label="Back to top" title="Back to top" hidden><i class="bi bi-chevron-up" aria-hidden="true"></i></button>
+<script src="{{ asset_url('bootstrap.bundle.min.js', 'https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>
+

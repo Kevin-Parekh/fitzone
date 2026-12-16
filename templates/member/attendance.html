@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import cal %}
+{% block title %}My attendance{% endblock %}
+{% block content %}
+<div class="container fz-page">
+    <div class="fz-page-head"><h1 class="fz-title">My attendance</h1><span class="badge text-bg-success fz-badge">{{ count }} day{{ '' if count == 1 else 's' }} present</span></div>
+    <div class="fz-card">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <a class="btn btn-outline-dark" href="{{ url_for('member.attendance', month=prev_m.strftime('%Y-%m')) }}"><i class="bi bi-chevron-left"></i></a>
+            <h2 class="fz-h3 mb-0">{{ sel.strftime('%B %Y') }}</h2>
+            {% if can_next %}<a class="btn btn-outline-dark" href="{{ url_for('member.attendance', month=next_m.strftime('%Y-%m')) }}"><i class="bi bi-chevron-right"></i></a>
+            {% else %}<span class="btn btn-outline-dark disabled"><i class="bi bi-chevron-right"></i></span>{% endif %}
+        </div>
+        {{ cal(weeks) }}
+    </div>
+</div>
+{% endblock %}

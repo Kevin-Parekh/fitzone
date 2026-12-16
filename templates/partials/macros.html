@@ -1,0 +1,41 @@
+{% macro csrf() %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endmacro %}
+
+{% macro badge(state) %}
+{% set map = {'active': ('success', 'Active'), 'expiring': ('warning', 'Expiring soon'), 'expired': ('danger', 'Expired'),
+              'none': ('secondary', 'No plan'), 'pending': ('info', 'Pending'), 'inactive': ('dark', 'Inactive'),
+              'cancelled': ('secondary', 'Cancelled')} %}
+{% set c = map.get(state, ('secondary', state)) %}
+<span class="badge rounded-pill text-bg-{{ c[0] }} fz-badge">{{ c[1] }}</span>
+{% endmacro %}
+
+{% macro err(errors, name) %}{% if errors and errors.get(name) %}<div class="fz-error"><i class="bi bi-exclamation-circle-fill"></i> {{ errors[name] }}</div>{% endif %}{% endmacro %}
+
+{% macro avatar(user, cls='') %}
+{% if user.profile and user.profile.photo %}
+<img class="fz-avatar {{ cls }}" src="{{ url_for('mobile.member_photo', filename=user.profile.photo) if config.DEVICE_MODE else url_for('static', filename='uploads/members/' ~ user.profile.photo) }}" alt="{{ user.name }}">
+{% else %}
+<span class="fz-avatar fz-avatar-text {{ cls }}">{{ user.name[:1]|upper }}</span>
+{% endif %}
+{% endmacro %}
+
+{% macro stat(color, icon, label, value) %}
+<div class="fz-stat" style="--c: {{ color }};">
+    <div class="fz-stat-icon"><i class="bi {{ icon }}"></i></div>
+    <div><div class="fz-stat-value">{{ value }}</div><div class="fz-stat-label">{{ label }}</div></div>
+</div>
+{% endmacro %}
+
+{% macro cal(weeks) %}
+<div class="fz-cal">
+    {% for d in ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'] %}<div class="fz-cal-h">{{ d }}</div>{% endfor %}
+    {% for week in weeks %}{% for c in week %}
+    <div class="fz-cal-d {% if not c.in_month %}off{% endif %} {% if c.today %}today{% endif %} {% if c.present %}present{% endif %}">
+        {{ c.date.day }}{% if c.present %}<i class="bi bi-check-lg"></i>{% endif %}
+    </div>
+    {% endfor %}{% endfor %}
+</div>
+{% endmacro %}
+
+{% macro empty(icon, text) %}
+<div class="fz-empty"><i class="bi {{ icon }}"></i><p>{{ text }}</p></div>
+{% endmacro %}

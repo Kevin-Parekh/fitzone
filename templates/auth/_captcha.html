@@ -1,0 +1,16 @@
+<div class="fz-captcha">
+    {% set code_error = errors.get('captcha') %}
+    <label class="form-label" for="captcha_answer">Verification code</label>
+    {% if code_error %}<p class="small text-danger mb-2" id="captcha_error" role="alert">{{ code_error }}</p>{% endif %}
+    <div class="fz-captcha-image">
+        <img src="{{ url_for('auth.captcha_image', challenge_id=captcha_id) }}" width="218" height="64"
+             alt="CAPTCHA verification code">
+        <a class="btn fz-btn-dark btn-sm" href="{{ request.path }}">New code</a>
+    </div>
+    <input type="hidden" name="captcha_id" value="{{ captcha_id }}">
+    <input class="form-control" id="captcha_answer" name="captcha_answer" maxlength="5"
+           autocomplete="off" autocapitalize="characters" spellcheck="false"
+           aria-describedby="captcha_help{% if code_error %} captcha_error{% endif %}"
+           {% if code_error %}aria-invalid="true"{% endif %} placeholder="Enter the 5 characters" required>
+    <p class="form-text mb-0" id="captcha_help">Type all 5 characters shown. Use New code for a different image.</p>
+</div>

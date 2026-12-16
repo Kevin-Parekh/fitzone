@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import badge, empty %}
+{% block title %}My membership and payments{% endblock %}
+{% block content %}
+<div class="container fz-page">
+    <div class="fz-page-head"><h1 class="fz-title">My membership and payments</h1></div>
+    <div class="fz-demo-notice mb-4"><i class="bi bi-credit-card" aria-hidden="true"></i><div><strong>Try online payments in demo mode.</strong><span>Preview UPI, card and netbanking checkout. No money is charged.</span></div><a class="btn fz-btn fz-btn-sm" href="{{ url_for('demo_payments.checkout') }}">Try demo checkout</a></div>
+    {% if memberships %}
+    {% for m in memberships %}
+    {% set st = 'cancelled' if m.status == 'cancelled' else membership_state(m) %}
+    <div class="fz-card mb-4">
+        <div class="d-flex justify-content-between flex-wrap gap-2">
+            <h2 class="fz-h3 mb-1">{{ m.plan.name }} plan</h2>{{ badge(st) }}</div>
+        <p class="text-muted mb-2">{{ m.start_date|dmy }} to {{ m.end_date|dmy }} &middot; Amount {{ m.amount|inr }} &middot; Paid {{ paid_total(m)|inr }}
+            {% if due_amount(m) > 0 %}&middot; <span class="text-danger fw-semibold">Due {{ due_amount(m)|inr }}</span>{% endif %}</p>
+        {% if due_amount(m) > 0 and m.status != 'cancelled' %}<div class="fz-membership-pay-action mb-3"><a class="btn fz-btn fz-btn-sm" href="{{ url_for('demo_payments.checkout', membership_id=m.id) }}"><i class="bi bi-credit-card" aria-hidden="true"></i> Pay online · Demo</a><span class="small text-muted">Preview only. Your actual balance stays unchanged.</span></div>{% endif %}
+        {% if m.payments %}
+        <div class="table-responsive"><table class="table table-striped align-middle mb-0">
+            <thead><tr><th>Receipt</th><th>Date</th><th>Method</th><th class="text-end">Amount</th></tr></thead>
+            <tbody>{% for p in m.payments %}<tr><td><a href="{{ url_for('payments.receipt', receipt_no=p.receipt_no) }}"><i class="bi bi-printer"></i> {{ p.receipt_no }}</a>{% if p.is_void %} <span class="badge text-bg-secondary">Void</span>{% endif %}</td>
+                <td>{{ p.paid_on|dmy }}</td><td>{{ p.method|upper }}</td><td class="text-end">{{ p.amount|inr }}</td></tr>{% endfor %}</tbody></table></div>
+        {% else %}<p class="mb-0 text-muted">No payments recorded for this plan.</p>{% endif %}
+    </div>{% endfor %}
+    {% else %}<div class="fz-card">{{ empty('bi-card-checklist', 'No membership history yet.') }}</div>{% endif %}
+</div>
+{% endblock %}

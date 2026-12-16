@@ -1,0 +1,8 @@
+{% for f in fields %}<div class="{{ 'col-12' if f.type in ['textarea','checkbox','file'] else 'col-md-6' }}">
+{% set value=values.get(f.name,'') %}
+{% if f.type=='checkbox' %}<label class="fitness-checkbox"><input type="checkbox" name="{{ f.name }}" value="1" {% if value %}checked{% endif %}> {{ f.label }}</label>
+{% else %}<label class="form-label" for="{{ f.name }}">{{ f.label }}{% if f.required %} <span aria-hidden="true">*</span>{% endif %}</label>
+{% if f.type=='select' %}<select class="form-select" name="{{ f.name }}" id="{{ f.name }}" {% if f.required %}required{% endif %}><option value="">Choose</option>{% for id,label in f.options %}<option value="{{ id }}" {% if value|string==id|string %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+{% elif f.type=='textarea' %}<textarea class="form-control" name="{{ f.name }}" id="{{ f.name }}" rows="3" maxlength="4000">{{ value if value is not none else '' }}</textarea>
+{% elif f.type=='file' %}<input class="form-control" type="file" name="{{ f.name }}" id="{{ f.name }}" accept=".jpg,.jpeg,.png">
+{% else %}<input class="form-control" type="{{ f.type }}" name="{{ f.name }}" id="{{ f.name }}" value="{{ '' if f.type=='password' or value is none else value }}" {% if f.required %}required{% endif %} {% if f.min is defined %}min="{{ f.min }}"{% endif %} {% if f.max is defined %}max="{{ f.max }}"{% endif %} {% if f.step is defined %}step="{{ f.step }}"{% endif %} {% if f.type=='password' %}autocomplete="new-password"{% endif %}>{% endif %}{% endif %}</div>{% endfor %}

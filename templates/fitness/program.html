@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% from "fitness/_food_photo.html" import food_photo %}
+{% block title %}{{ program.goal }} Diet & Workout Plans{% endblock %}
+{% block content %}
+<section class="fz-public-program-hero fz-diet-hero">
+    <img src="{{ url_for('static',filename='media/diet/' ~ diet_cover[0] ~ '.webp') }}" alt="{{ diet_cover[1] }}" width="348" height="243">
+    <div class="container"><a href="{{ url_for('home') }}#fitness-plans" class="fz-program-back"><i class="bi bi-arrow-left" aria-hidden="true"></i> All fitness plans</a><span class="fz-eyebrow">FITZONE / DIET & FITNESS</span><h1>{{ program.goal|upper }}<br><em>STARTS WITH A PLAN.</em></h1><p>{{ program.text }}</p><div class="fz-program-hero-tags"><span><i class="bi bi-calendar3" aria-hidden="true"></i> {{ duration }} days</span><span>{{ preferences[preference] }}</span><span>Diet + workout</span></div></div>
+</section>
+<div class="container fz-page fz-public-program">
+    <div class="fz-program-intro"><div><span class="fz-eyebrow">EXPLORE THE ROUTINE</span><h2 class="fz-h2">Your sample daily schedule.</h2><p class="text-muted mb-0">Choose a duration and food preference to browse. Your trainer personalizes this template after your assessment.</p></div><a class="btn fz-btn" href="{{ url_for('fitness.dashboard') if current_user.is_authenticated and current_user.role in ['admin','trainer'] else url_for('fitness.my_fitness') if current_user.is_authenticated else url_for('auth.register') }}">{{ 'Open fitness workspace' if current_user.is_authenticated and current_user.role in ['admin','trainer'] else 'My Diet & Fitness' if current_user.is_authenticated else 'Start with a trainer' }} <i class="bi bi-arrow-right" aria-hidden="true"></i></a></div>
+    <form method="get" class="fz-program-filters fz-card" aria-label="Sample plan options">
+        <div><label for="duration" class="form-label">Plan duration</label><select id="duration" name="duration" class="form-select">{% for days in durations %}<option value="{{ days }}" {{ 'selected' if duration==days }}>{{ days }} days</option>{% endfor %}</select></div>
+        <div><label for="preference" class="form-label">Food preference</label><select id="preference" name="preference" class="form-select">{% for key,label in preferences.items() %}<option value="{{ key }}" {{ 'selected' if preference==key }}>{{ label }}</option>{% endfor %}</select></div>
+        <button class="btn fz-btn-dark" type="submit">View plan</button>
+    </form>
+    <nav class="fz-program-days" aria-label="Sample schedule day">{% for day in range(1,duration+1) %}<a class="{{ 'active' if day==day_number }}" href="{{ url_for('fitness_programs.detail',slug=program.slug,duration=duration,preference=preference,day=day) }}" {{ 'aria-current=page' if day==day_number }}>Day {{ day }}</a>{% endfor %}</nav>
+    <div class="fz-program-schedule-heading"><div><span class="fz-eyebrow">DAY {{ day_number }} / {{ duration }}</span><h2 class="fz-h2">Eat. Train. Recover.</h2></div><span class="badge text-bg-secondary">Editable sample plan</span></div>
+    <div class="row g-4">
+        <div class="col-lg-7"><section class="fz-card h-100"><div class="fz-program-section-label"><i class="bi bi-journal-richtext" aria-hidden="true"></i><div><h3 class="fz-h3 mb-0">Meal schedule</h3><p class="small text-muted mb-0">{{ preferences[preference] }} · Eggs not included</p></div></div>
+        <div class="fz-public-meals">
+        {% for meal in meals %}
+            <article>
+                <div class="fz-meal-time"><i class="bi bi-clock" aria-hidden="true"></i> {{ meal.time }}</div>
+                <div>
+                    <h4>{{ meal.name }}</h4>
+                    <ul class="fz-food-list">
+                    {% for food in meal.foods %}
+                        <li>{{ food_photo(food.name, food.photo_id) }}<div class="fz-food-description">{{ food.name }}<span>{{ food.quantity|round(1) }} {{ food.unit }}</span></div></li>
+                    {% endfor %}
+                    </ul>
+                    <small class="text-muted">Approx. {{ meal.calories|round|int }} kcal · {{ meal.protein|round(1) }} g protein</small>
+                </div>
+            </article>
+        {% else %}<p class="text-muted">This day's sample is being updated by the gym team.</p>{% endfor %}
+        </div>
+        <p class="small text-muted mt-4 mb-0">Sample quantities and nutrition are illustrative. Your assigned plan reflects your assessment, allergies and restrictions.</p>
+        </section></div>
+        <div class="col-lg-5"><section class="fz-card"><div class="fz-program-section-label"><i class="bi bi-activity" aria-hidden="true"></i><div><h3 class="fz-h3 mb-0">Workout schedule</h3><p class="small text-muted mb-0">{{ workout_day.title if workout_day else 'Trainer-led schedule' }}</p></div></div>
+            {% if workout_day and workout_day.is_rest %}<div class="fz-public-rest"><i class="bi bi-moon-stars" aria-hidden="true"></i><h4>Rest & recovery</h4><p class="text-muted mb-0">No exercises scheduled for this day.</p></div>
+            {% elif workout_day %}<ol class="fz-public-exercises">{% for item in workout_day.exercises %}<li><div><strong>{{ item.exercise.name }}</strong><p>{{ item.duration_minutes|round(1) ~ ' min' if item.duration_minutes else item.sets ~ ' sets × ' ~ item.reps ~ ' reps' }} · {{ item.rest_seconds }} sec rest</p><small>{{ item.exercise.instructions }}</small></div></li>{% endfor %}</ol><p class="small text-muted mb-0 mt-3">Your trainer confirms technique and suitable resistance before assignment.</p>
+            {% else %}<p class="text-muted">This workout is currently being updated.</p>{% endif %}
+        </section><aside class="fz-card fz-program-next mt-4"><span class="fz-eyebrow">READY FOR YOUR OWN ROUTINE?</span><h3 class="fz-h3">Make the plan yours.</h3><p>Join FitZone for a personal assessment, trainer assignment and daily progress tracking.</p><a class="btn fz-btn w-100" href="{{ url_for('home') }}#plans">Explore memberships <i class="bi bi-arrow-right" aria-hidden="true"></i></a></aside></div>
+    </div>
+</div>
+{% endblock %}

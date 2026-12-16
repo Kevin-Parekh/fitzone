@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import csrf, badge, avatar, empty %}
+{% block title %}{{ user.name }}{% endblock %}
+{% block content %}
+<div class="container fz-page">
+    <div class="fz-page-head">
+        <div class="d-flex align-items-center gap-3">{{ avatar(user, 'fz-avatar-lg') }}
+            <div><h1 class="fz-title mb-1">{{ user.name }}</h1>
+                <div class="text-muted">{% if user.mobile %}{{ user.mobile }}{% if user.email %} &middot; {% endif %}{% endif %}{{ user.email or "" }} {{ badge(user.status) if user.status != 'active' else '' }}</div></div></div>
+        <div class="d-flex gap-2 flex-wrap">
+            <a class="btn fz-btn-dark" href="{{ url_for('fitness.member_detail',member_id=user.id) }}"><i class="bi bi-heart-pulse" aria-hidden="true"></i> Diet & Fitness</a>
+            <a class="btn fz-btn" href="{{ url_for('members.assign_membership', user_id=user.id) }}"><i class="bi bi-arrow-repeat"></i> Assign / renew</a>
+            <a class="btn fz-btn-dark" href="{{ url_for('payments.new_payment') }}"><i class="bi bi-cash-coin"></i> Record payment</a>
+            <a class="btn btn-outline-dark" href="{{ url_for('members.edit_member', user_id=user.id) }}"><i class="bi bi-pencil-fill"></i> Edit</a>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-4">
+            <div class="fz-card">
+                <h2 class="fz-h3">Profile</h2>
+                <dl class="fz-dl">
+                    <dt>Gender</dt><dd>{{ user.profile.gender or '-' }}</dd>
+                    <dt>Date of birth</dt><dd>{{ user.profile.dob|dmy }}</dd>
+                    <dt>Address</dt><dd>{{ user.profile.address or '-' }}</dd>
+                    <dt>Emergency contact</dt><dd>{{ user.profile.emergency_contact or '-' }}</dd>
+                    <dt>Height / weight</dt><dd>{{ user.profile.height_cm or '-' }} cm / {{ user.profile.weight_kg or '-' }} kg</dd>
+                    <dt>Workout plan</dt><dd>{{ user.profile.workout_plan.name if user.profile.workout_plan else 'Not assigned' }}</dd>
+                    <dt>Check-ins this month</dt><dd>{{ attended_month }}</dd>
+                </dl>
+            </div>
+            <div class="fz-card mt-4 text-center">
+                <h2 class="fz-h3">Member QR</h2>
+                <img class="fz-qr" src="{{ url_for('attendance.qr_image', user_id=user.id) }}" alt="Member QR code">
+                <p class="small text-muted mb-0 mt-2">Token: <code>{{ user.profile.qr_token }}</code></p>
+            </div>
+        </div>
+        <div class="col-lg-8">
+            <div class="fz-card">
+                <h2 class="fz-h3">Memberships and payments</h2>
+                {% if user.memberships %}
+                {% for m in user.memberships %}
+                {% set st = 'cancelled' if m.status == 'cancelled' else membership_state(m) %}
+                <div class="fz-membership">
+                    <div class="d-flex justify-content-between flex-wrap gap-2">
+                        <div><strong>{{ m.plan.name }}</strong> &middot; {{ m.start_date|dmy }} to {{ m.end_date|dmy }}</div>
+                        <div>{{ badge(st) }}</div>
+                    </div>
+                    <div class="small text-muted">Amount {{ m.amount|inr }} &middot; Paid {{ paid_total(m)|inr }} &middot;
+                        {% if due_amount(m) > 0 %}<span class="text-danger fw-semibold">Due {{ due_amount(m)|inr }}</span>
+                        <a href="{{ url_for('payments.new_payment', membership_id=m.id) }}">Record payment</a>{% if m.status != 'cancelled' %} &middot; <a href="{{ url_for('demo_payments.checkout', membership_id=m.id) }}">Try demo checkout</a>{% endif %}{% else %}<span class="text-success fw-semibold">Fully paid</span>{% endif %}</div>
+                    {% for p in m.payments %}
+                    <div class="fz-pay-row {% if p.is_void %}void{% endif %}">
+                        <a href="{{ url_for('payments.receipt', receipt_no=p.receipt_no) }}">{{ p.receipt_no }}</a>
+                        <span>{{ p.paid_on|dmy }}</span><span>{{ p.method|upper }}</span><strong>{{ p.amount|inr }}</strong>
+                        {% if p.is_void %}<span class="badge text-bg-secondary" title="{{ p.void_reason }}">Void: {{ p.void_reason }}</span>
+                        {% else %}
+                        <details class="fz-void"><summary>Void</summary>
+                            <form method="post" action="{{ url_for('payments.void_payment', payment_id=p.id) }}" class="d-flex gap-2 mt-2">{{ csrf() }}
+                                <input class="form-control form-control-sm" name="void_reason" placeholder="Reason (required)" required>
+                                <button class="btn btn-sm btn-danger" type="submit">Void</button></form></details>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endfor %}
+                {% else %}{{ empty('bi-card-checklist', 'No membership yet. Assign a plan to start.') }}{% endif %}
+            </div>
+            <div class="fz-card mt-4">
+                <h2 class="fz-h3">Recent attendance (last 30 check-ins)</h2>
+                {% if attendance %}
+                <div class="d-flex flex-wrap gap-2">{% for a in attendance %}
+                    <span class="badge rounded-pill text-bg-success fz-badge"><i class="bi bi-check-lg"></i> {{ a.date.strftime('%d %b') }} {{ a.check_in_time }}</span>{% endfor %}</div>
+                {% else %}{{ empty('bi-calendar-x', 'No check-ins yet.') }}{% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

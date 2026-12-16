@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import csrf, err %}
+{% block title %}{{ 'Edit plan' if plan else 'Add plan' }}{% endblock %}
+{% block content %}
+{% set val = v if v else {} %}
+<div class="container fz-page">
+    <div class="fz-page-head"><h1 class="fz-title">{{ 'Edit plan' if plan else 'Add plan' }}</h1>
+        <a class="btn fz-btn-dark" href="{{ url_for('plans.list_plans') }}"><i class="bi bi-arrow-left"></i> Back</a></div>
+    <div class="fz-card">
+        <form method="post" novalidate>
+            {{ csrf() }}
+            <div class="row g-3">
+                <div class="col-md-6"><label class="form-label" for="name">Plan name</label>
+                    <input class="form-control" id="name" name="name" list="planNames" value="{{ val.get('name', plan.name if plan else '') }}" required>
+                    <datalist id="planNames"><option>Monthly</option><option>Quarterly</option><option>Half-yearly</option><option>Yearly</option></datalist>{{ err(errors,'name') }}</div>
+                <div class="col-md-3"><label class="form-label" for="duration_months">Duration (months)</label>
+                    <input class="form-control" id="duration_months" name="duration_months" type="number" min="1" value="{{ val.get('duration_months', plan.duration_months if plan else '') }}" required>{{ err(errors,'duration_months') }}</div>
+                <div class="col-md-3"><label class="form-label" for="price">Price (Rs.)</label>
+                    <input class="form-control" id="price" name="price" inputmode="decimal" value="{{ val.get('price', plan.price if plan else '') }}" required>{{ err(errors,'price') }}</div>
+                <div class="col-md-9"><label class="form-label" for="description">Description</label>
+                    <input class="form-control" id="description" name="description" value="{{ val.get('description', plan.description if plan else '') }}"></div>
+                <div class="col-md-3"><label class="form-label" for="color">Colour</label>
+                    <input class="form-control form-control-color w-100" id="color" name="color" type="color" value="{{ val.get('color', plan.color if plan else '#F97316') }}"></div>
+                <div class="col-12"><div class="form-check form-switch fs-6">
+                    <input class="form-check-input" type="checkbox" id="is_active" name="is_active" {% if (not plan and not val) or (val.get('is_active') == 'on') or (plan and not val and plan.is_active) %}checked{% endif %}>
+                    <label class="form-check-label" for="is_active">Plan is active (shown on the home page and in assign forms)</label></div></div>
+            </div>
+            <button class="btn fz-btn mt-4" type="submit"><i class="bi bi-check-lg"></i> Save plan</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

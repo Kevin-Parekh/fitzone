@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import empty %}
+{% block title %}My workout plan{% endblock %}
+{% block content %}
+<div class="container fz-page">
+    <div class="fz-page-head"><h1 class="fz-title">My workout plan</h1></div>
+    {% if plan %}
+    <div class="fz-card mb-4"><h2 class="fz-h3">{{ plan.name }}</h2>
+        <span class="badge rounded-pill text-bg-warning fz-badge">{{ plan.goal|title }}</span>
+        <span class="badge rounded-pill text-bg-dark fz-badge">{{ plan.level|title }}</span></div>
+    <div class="row g-4">{% for d in days %}
+        <div class="col-md-6 col-xl-4"><div class="fz-card fz-day {% if d == today_day %}fz-day-today{% endif %}">
+            <h3 class="fz-h3">{{ {'Mon':'Monday','Tue':'Tuesday','Wed':'Wednesday','Thu':'Thursday','Fri':'Friday','Sat':'Saturday'}[d] }}
+                {% if d == today_day %}<span class="badge text-bg-warning fz-badge ms-1">Today</span>{% endif %}</h3>
+            {% if by_day[d] %}<ul class="list-unstyled mb-0">{% for i in by_day[d] %}
+                <li class="fz-ex"><strong>{{ i.exercise }}</strong><br><span class="text-muted">{{ i.sets or '' }}{% if i.sets and i.reps %} sets x {% endif %}{{ i.reps or '' }}{% if i.reps %} reps{% endif %}</span></li>{% endfor %}</ul>
+            {% else %}<p class="text-muted mb-0">Rest day.</p>{% endif %}
+        </div></div>{% endfor %}
+    </div>
+    {% if plan.diet_notes %}<div class="fz-card mt-4 fz-card-green"><h2 class="fz-h3"><i class="bi bi-egg-fried text-success"></i> Diet notes</h2><p class="mb-0" style="white-space: pre-line;">{{ plan.diet_notes }}</p></div>{% endif %}
+    {% else %}<div class="fz-card">{{ empty('bi-clipboard2', 'No workout plan assigned yet. Ask your trainer at the gym desk.') }}</div>{% endif %}
+    <section class="fz-workout-video" aria-labelledby="training-video-title"><span class="fz-eyebrow">A LITTLE EXTRA MOTIVATION</span><h2 class="fz-display" id="training-video-title">GET IN THE <span>ZONE.</span></h2>{% include "partials/gym_video.html" %}</section>
+</div>
+{% endblock %}

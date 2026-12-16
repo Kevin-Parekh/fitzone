@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import csrf, empty %}
+{% block title %}Workout plans{% endblock %}
+{% block content %}
+<div class="container fz-page">
+    <div class="fz-page-head"><h1 class="fz-title">Workout plans</h1>
+        <a class="btn fz-btn" href="{{ url_for('workouts.new_workout') }}"><i class="bi bi-plus-lg"></i> Create plan</a></div>
+    {% if plans %}
+    <div class="row g-4">{% for p in plans %}
+        <div class="col-md-6 col-xl-4"><div class="fz-card d-flex flex-column">
+            <h2 class="fz-h3 mb-2">{{ p.name }}</h2>
+            <div class="mb-2"><span class="badge rounded-pill text-bg-warning fz-badge">{{ p.goal|title }}</span>
+                <span class="badge rounded-pill text-bg-dark fz-badge">{{ p.level|title }}</span></div>
+            <p class="text-muted small mb-2">{{ p.items|length }} exercises &middot; assigned to {{ counts[p.id] }} member{{ '' if counts[p.id] == 1 else 's' }}</p>
+            <p class="small flex-grow-1">{{ (p.diet_notes or 'No diet notes.')[:120] }}{% if p.diet_notes and p.diet_notes|length > 120 %}...{% endif %}</p>
+            <div class="d-flex gap-2 flex-wrap">
+                <a class="btn btn-sm fz-btn fz-btn-sm" href="{{ url_for('workouts.assign_workout', plan_id=p.id) }}"><i class="bi bi-people-fill"></i> Assign</a>
+                <a class="btn btn-sm btn-outline-dark" href="{{ url_for('workouts.edit_workout', plan_id=p.id) }}"><i class="bi bi-pencil-fill"></i> Edit</a>
+                <form method="post" action="{{ url_for('workouts.delete_workout', plan_id=p.id) }}" onsubmit="return confirm('Delete this workout plan?');">{{ csrf() }}
+                    <button class="btn btn-sm btn-outline-danger" type="submit"><i class="bi bi-trash-fill"></i></button></form>
+            </div></div></div>{% endfor %}
+    </div>
+    {% else %}<div class="fz-card">{{ empty('bi-clipboard2', 'No workout plans yet. Create the first one.') }}</div>{% endif %}
+</div>
+{% endblock %}

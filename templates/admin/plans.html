@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import csrf, empty %}
+{% block title %}Plans{% endblock %}
+{% block content %}
+<div class="container fz-page">
+    <div class="fz-page-head"><h1 class="fz-title">Membership plans</h1>
+        <a class="btn fz-btn" href="{{ url_for('plans.new_plan') }}"><i class="bi bi-plus-lg"></i> Add plan</a></div>
+    <div class="fz-card">
+        {% if plans %}
+        <div class="table-responsive"><table class="table table-striped align-middle mb-0">
+            <thead><tr><th>Plan</th><th>Duration</th><th>Price</th><th>Description</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+            <tbody>{% for p in plans %}
+                <tr><td><span class="fz-swatch" style="background: {{ p.color }};"></span> <strong>{{ p.name }}</strong></td>
+                    <td>{{ p.duration_months }} month{{ '' if p.duration_months == 1 else 's' }}</td>
+                    <td class="fw-semibold">{{ p.price|inr }}</td><td>{{ p.description }}</td>
+                    <td>{% if p.is_active %}<span class="badge rounded-pill text-bg-success fz-badge">Active</span>{% else %}<span class="badge rounded-pill text-bg-secondary fz-badge">Inactive</span>{% endif %}</td>
+                    <td class="text-end text-nowrap">
+                        <a class="btn btn-sm btn-outline-dark" href="{{ url_for('plans.edit_plan', plan_id=p.id) }}"><i class="bi bi-pencil-fill"></i> Edit</a>
+                        <form method="post" action="{{ url_for('plans.delete_plan', plan_id=p.id) }}" class="d-inline" onsubmit="return confirm('Delete this plan?');">{{ csrf() }}
+                            <button class="btn btn-sm btn-outline-danger" type="submit"><i class="bi bi-trash-fill"></i></button></form></td></tr>
+            {% endfor %}</tbody></table></div>
+        {% else %}{{ empty('bi-tags', 'No plans yet. Add your first plan.') }}{% endif %}
+    </div>
+</div>
+{% endblock %}

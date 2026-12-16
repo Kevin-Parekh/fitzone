@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Receipt {{ p.receipt_no }}{% endblock %}
+{% block content %}
+<div class="container fz-page">
+    <div class="fz-page-head no-print"><h1 class="fz-title">Receipt</h1>
+        <div class="d-flex gap-2"><button class="btn fz-btn" onclick="window.print()"><i class="bi bi-printer-fill"></i> Print</button>
+        <a class="btn fz-btn-dark" href="{{ url_for('members.detail', user_id=member.id) if current_user.role == 'admin' else url_for('member.payments') }}"><i class="bi bi-arrow-left"></i> Back</a></div></div>
+    <div class="fz-receipt">
+        {% if p.is_void %}<div class="fz-void-stamp">VOID</div>{% endif %}
+        <div class="fz-receipt-head">
+            <div><div class="fz-brand-dark"><i class="bi bi-lightning-charge-fill"></i> {{ gym.gym_name }}</div>
+                <div class="small">{{ gym.address }}</div><div class="small">{{ gym.phone }}</div></div>
+            <div class="text-end"><div class="fw-bold fs-5">{{ p.receipt_no }}</div><div class="small">Date: {{ p.paid_on|dmy }}</div></div>
+        </div>
+        <hr>
+        <div class="row mb-3">
+            <div class="col-6"><div class="small text-muted">Received from</div><div class="fw-semibold">{{ member.name }}</div><div class="small">{{ member.mobile or "" }}</div></div>
+            <div class="col-6 text-end"><div class="small text-muted">Payment method</div><div class="fw-semibold">{{ p.method|upper }}</div>{% if p.reference %}<div class="small">Ref: {{ p.reference }}</div>{% endif %}</div>
+        </div>
+        <table class="table">
+            <thead><tr><th>Description</th><th class="text-end">Amount</th></tr></thead>
+            <tbody>
+                <tr><td>{{ m.plan.name }} membership<br><small class="text-muted">{{ m.start_date|dmy }} to {{ m.end_date|dmy }}</small></td><td class="text-end">{{ p.amount|inr }}</td></tr>
+                <tr><td class="text-end">Membership amount</td><td class="text-end">{{ m.amount|inr }}</td></tr>
+                <tr><td class="text-end">Balance due after this receipt</td><td class="text-end {% if balance > 0 %}text-danger fw-bold{% endif %}">{{ balance|inr }}</td></tr>
+            </tbody>
+        </table>
+        {% if p.is_void %}<div class="alert alert-secondary">This receipt was voided. Reason: {{ p.void_reason }}</div>{% endif %}
+        <div class="text-center small mt-4">{{ gym.receipt_footer }}</div>
+    </div>
+</div>
+{% endblock %}

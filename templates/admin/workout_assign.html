@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import csrf, empty %}
+{% block title %}Assign workout plan{% endblock %}
+{% block content %}
+<div class="container fz-page">
+    <div class="fz-page-head"><h1 class="fz-title">Assign "{{ plan.name }}"</h1>
+        <a class="btn fz-btn-dark" href="{{ url_for('workouts.list_workouts') }}"><i class="bi bi-arrow-left"></i> Back</a></div>
+    <div class="fz-card">
+        {% if members %}
+        <form method="post">
+            {{ csrf() }}
+            <p class="text-muted">Tick the members who should follow this plan. Members already on another plan will be moved to this one.</p>
+            <div class="row g-2">{% for u in members %}
+                <div class="col-md-6 col-xl-4"><label class="fz-check">
+                    <input type="checkbox" name="member_ids" value="{{ u.id }}" {% if u.profile and u.profile.workout_plan_id == plan.id %}checked{% endif %}>
+                    <span><strong>{{ u.name }}</strong><br><small class="text-muted">{{ u.profile.workout_plan.name if u.profile and u.profile.workout_plan else 'No plan' }}</small></span></label></div>{% endfor %}
+            </div>
+            <button class="btn fz-btn mt-4" type="submit"><i class="bi bi-check-lg"></i> Save assignment</button>
+        </form>
+        {% else %}{{ empty('bi-people', 'No members yet.') }}{% endif %}
+    </div>
+</div>
+{% endblock %}

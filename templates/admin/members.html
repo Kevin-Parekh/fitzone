@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import csrf, badge, avatar, empty %}
+{% block title %}Members{% endblock %}
+{% block content %}
+<div class="container fz-page">
+    <div class="fz-page-head">
+        <h1 class="fz-title">Members</h1>
+        <a class="btn fz-btn" href="{{ url_for('members.new_member') }}"><i class="bi bi-person-plus-fill"></i> Add member</a>
+    </div>
+    <div class="fz-card mb-4">
+        <form class="row g-3 align-items-end" method="get">
+            <div class="col-md-7 col-lg-6"><label class="form-label" for="q">Search by name or mobile</label>
+                <input class="form-control" id="q" name="q" value="{{ q }}" placeholder="Type a name or number"></div>
+            <div class="col-md-5 col-lg-3"><label class="form-label" for="status">Status</label>
+                <select class="form-select" id="status" name="status">
+                    <option value="">All</option>
+                    {% for s, l in [('active','Active'),('expiring','Expiring soon'),('expired','Expired'),('pending','Pending'),('inactive','Inactive'),('none','No plan')] %}
+                    <option value="{{ s }}" {% if status == s %}selected{% endif %}>{{ l }}</option>{% endfor %}
+                </select></div>
+            <div class="col-12 col-lg-3 d-flex flex-wrap gap-2"><button class="btn fz-btn flex-fill" type="submit"><i class="bi bi-search"></i> Search</button>
+                <a class="btn fz-btn-dark" href="{{ url_for('members.list_members') }}">Clear</a></div>
+        </form>
+    </div>
+    <div class="fz-card">
+        {% if rows %}
+        <div class="table-responsive"><table class="table table-striped align-middle mb-0">
+            <thead><tr><th>Member</th><th>Plan</th><th>Ends</th><th>Days left</th><th>Status</th><th>Due</th><th class="text-end">Actions</th></tr></thead>
+            <tbody>{% for r in rows %}
+                <tr>
+                    <td><div class="d-flex align-items-center gap-2">{{ avatar(r.user) }}
+                        <div><a class="fw-semibold" href="{{ url_for('members.detail', user_id=r.user.id) }}">{{ r.user.name }}</a><div class="small text-muted">{{ r.user.mobile or r.user.email or "" }}</div></div></div></td>
+                    <td>{{ r.membership.plan.name if r.membership else '-' }}</td>
+                    <td>{{ r.membership.end_date|dmy if r.membership else '-' }}</td>
+                    <td>{% if r.days_left is not none and r.days_left >= 0 %}{{ r.days_left }}{% else %}-{% endif %}</td>
+                    <td>{{ badge(r.status) }}</td>
+                    <td>{% if r.due > 0 %}<span class="text-danger fw-semibold">{{ r.due|inr }}</span>{% else %}-{% endif %}</td>
+                    <td class="text-end text-nowrap">
+                        {% if r.user.status == 'pending' %}
+                        <form method="post" action="{{ url_for('members.activate', user_id=r.user.id) }}" class="d-inline">{{ csrf() }}
+                            <button class="btn btn-sm btn-success" type="submit">Activate</button></form>{% endif %}
+                        <a class="btn btn-sm btn-outline-dark" href="{{ url_for('members.detail', user_id=r.user.id) }}" title="View"><i class="bi bi-eye-fill"></i></a>
+                        <a class="btn btn-sm btn-outline-dark" href="{{ url_for('members.edit_member', user_id=r.user.id) }}" title="Edit"><i class="bi bi-pencil-fill"></i></a>
+                        <a class="btn btn-sm fz-btn fz-btn-sm" href="{{ url_for('members.assign_membership', user_id=r.user.id) }}">Plan</a>
+                    </td>
+                </tr>{% endfor %}</tbody>
+        </table></div>
+        {% else %}{{ empty('bi-people', 'No members found. Try another search or add a new member.') }}{% endif %}
+    </div>
+</div>
+{% endblock %}
