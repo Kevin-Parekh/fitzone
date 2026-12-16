@@ -100,7 +100,7 @@ public final class MainActivity extends Activity {
                 Log.e("FitZone", "Unable to start the local server", failure);
                 runOnUiThread(() -> {
                     if (!isDestroyed() && !isFinishing()) {
-                        showStatus("FitZone could not open. Check available storage and try again.", true);
+                        showStatus("FitZone could not open the local backend.", true);
                     }
                 });
             }

@@ -50,7 +50,7 @@ def create_app(instance_path=None, config=None):
     os.makedirs(app.instance_path, exist_ok=True)
     from instance_secret import load_instance_secret
     if not app.secret_key or app.secret_key == "fitzone-dev-secret-change-me":
-        app.secret_key = load_instance_secret(app.instance_path)
+        app.secret_key = load_instance_secret(app.instance_path, single_process=app.config.get("DEVICE_MODE", False))
 
     db.init_app(app)
     csrf.init_app(app)
