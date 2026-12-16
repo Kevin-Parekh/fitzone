@@ -1,5 +1,14 @@
 pluginManagement {
     repositories {
+        exclusiveContent {
+            forRepository {
+                maven {
+                    name = "ChaquopyMavenCentral"
+                    url = uri("https://repo.maven.apache.org/maven2/")
+                }
+            }
+            filter { includeGroup("com.chaquo.python") }
+        }
         google()
         mavenCentral()
         gradlePluginPortal()
@@ -9,8 +18,8 @@ pluginManagement {
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
-        google()
         mavenCentral()
+        google()
     }
 }
 

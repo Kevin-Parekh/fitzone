@@ -64,7 +64,7 @@ jobs:
           umask 077
           printf '%s' "$FITZONE_KEYSTORE_B64" | base64 --decode > "$FITZONE_KEYSTORE"
           trap 'rm -f "$FITZONE_KEYSTORE"' EXIT
-          gradle --no-daemon :app:assembleRelease
+          gradle --no-daemon --info :app:assembleRelease
           mkdir -p "$RUNNER_TEMP/fitzone-release"
           cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/fitzone-release/FitZone.apk"
           cd "$RUNNER_TEMP/fitzone-release"
