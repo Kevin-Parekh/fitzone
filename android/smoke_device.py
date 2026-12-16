@@ -51,6 +51,15 @@ def enter(value):
     shell("input", "text", value.replace(" ", "%s"))
 
 
+def fill_fields(values, skip=0):
+    for index, value in enumerate(values, skip):
+        fields = [node for node in screen().iter("node") if node.get("class") == "android.widget.EditText"]
+        if len(fields) <= index:
+            raise AssertionError(f"Expected input field {index + 1}, saw {len(fields)}")
+        tap(fields[index])
+        enter(value)
+
+
 def launch():
     shell("am", "start", "-W", "-n", f"{APP}/.MainActivity")
 
@@ -65,12 +74,8 @@ def main(apk):
     shell("svc", "data", "disable")
     try:
         launch()
-        _, name = wait_for("Your name", "name", timeout=65)
-        tap(name)
-        enter("Offline Admin")
-        for value in ("9988776655", "FitZonePass123", "FitZonePass123"):
-            shell("input", "keyevent", "KEYCODE_TAB")
-            enter(value)
+        wait_for("Your name", "name", timeout=65)
+        fill_fields(("Offline Admin", "9988776655", "FitZonePass123", "FitZonePass123"), skip=1)
         _, create = wait_for("Create admin account", timeout=20)
         tap(create)
         wait_for("Total members", "Admin dashboard", timeout=90)
@@ -78,12 +83,9 @@ def main(apk):
 
         shell("am", "force-stop", APP)
         launch()
-        label, node = wait_for("Mobile number", "mobile", "Total members", "Admin dashboard")
+        label, _ = wait_for("Mobile number", "mobile", "Total members", "Admin dashboard")
         if label in ("Mobile number", "mobile"):
-            tap(node)
-            enter("9988776655")
-            shell("input", "keyevent", "KEYCODE_TAB")
-            enter("FitZonePass123")
+            fill_fields(("9988776655", "FitZonePass123"))
             _, login = wait_for("Log in")
             tap(login)
             wait_for("Total members", "Admin dashboard")
