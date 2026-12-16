@@ -55,6 +55,7 @@ def main(apk):
     adb("install", "-r", str(apk))
     shell("wm", "size", "1080x2400")
     shell("wm", "density", "300")
+    shell("settings", "put", "secure", "show_ime_with_hard_keyboard", "1")
     shell("cmd", "connectivity", "airplane-mode", "enable")
     shell("svc", "wifi", "disable")
     shell("svc", "data", "disable")
@@ -69,12 +70,12 @@ def main(apk):
         shell("input", "keyevent", "KEYCODE_BACK")
         _, create = wait_for("Create admin account", timeout=20)
         tap(create)
-        wait_for("Total members", "Dashboard", "Members", timeout=90)
+        wait_for("Total members", "Admin dashboard", timeout=90)
         print("Created the administrator in airplane mode.", flush=True)
 
         shell("am", "force-stop", APP)
         launch()
-        label, node = wait_for("Mobile number", "mobile", "Total members", "Dashboard", "Members")
+        label, node = wait_for("Mobile number", "mobile", "Total members", "Admin dashboard")
         if label in ("Mobile number", "mobile"):
             tap(node)
             enter("9988776655")
@@ -83,7 +84,7 @@ def main(apk):
             shell("input", "keyevent", "KEYCODE_BACK")
             _, login = wait_for("Log in")
             tap(login)
-            wait_for("Total members", "Dashboard", "Members")
+            wait_for("Total members", "Admin dashboard")
         print("Reopened the persisted administrator after force-stop.", flush=True)
     except Exception:
         print(adb("logcat", "-d", "-t", "500", check=False).decode(errors="replace"))
